@@ -1,0 +1,25 @@
+{
+  "anomalyId": "ANOM-demo-1-EXIT_UNLOCK_INVARIANT",
+  "ruleId": "EXIT_UNLOCK_INVARIANT",
+  "ruleName": "Exit unlocked before required conditions",
+  "timestamp": "2026-10-21T18:00:00Z",
+  "testRunId": "demo",
+  "severity": "high",
+  "detectionStatus": "confirmed",
+  "summary": "Exit became unlocked without both hasKey and button1Pressed.",
+  "expected": {"hasKey": true, "button1Pressed": true, "exitUnlocked": false},
+  "observed": {"hasKey": false, "button1Pressed": false, "exitUnlocked": true},
+  "recentActions": [
+    {"seq": 1, "command": "MOVE_RIGHT", "playerX": -6.0, "playerY": 0.0}
+  ],
+  "stateSnapshots": [
+    {"playerX": -6.0, "playerY": 0.0, "hasKey": false, "exitUnlocked": true}
+  ],
+  "seededBugs": {
+    "keyPickupFails": false,
+    "buttonActivationFails": false,
+    "prematureExitUnlock": true,
+    "movementCommandsIneffective": false
+  },
+  "limitations": "Fixture for local report generation. Not a live Unity detection."
+}

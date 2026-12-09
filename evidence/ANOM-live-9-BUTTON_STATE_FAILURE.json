@@ -1,0 +1,36 @@
+{
+  "anomalyId": "ANOM-live-9-BUTTON_STATE_FAILURE",
+  "ruleId": "BUTTON_STATE_FAILURE",
+  "ruleName": "Button State Failure",
+  "timestamp": "2026-12-08T15:52:47Z",
+  "testRunId": "live",
+  "gameTime": 198.833,
+  "severity": "high",
+  "detectionStatus": "confirmed",
+  "summary": "B2 was activated, but isPressed remained false.",
+  "playerX": 13.565003395080566,
+  "playerY": -9.985000610351562,
+  "expected": {},
+  "observed": {
+    "playerX": 13.565003395080566,
+    "playerY": -9.985000610351562,
+    "hasKey": false,
+    "button1Pressed": false,
+    "button2Pressed": false,
+    "exitUnlocked": true
+  },
+  "recentActions": [],
+  "stateSnapshots": [
+    {
+      "playerX": 13.565003395080566,
+      "playerY": -9.985000610351562,
+      "gameTime": 198.833,
+      "hasKey": false,
+      "button1Pressed": false,
+      "button2Pressed": false,
+      "exitUnlocked": true
+    }
+  ],
+  "seededBugs": {},
+  "limitations": "Captured from live Unity BugReportManager (bridge/bug_reports.jsonl)."
+}

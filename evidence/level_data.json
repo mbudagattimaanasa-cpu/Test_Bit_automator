@@ -1,0 +1,332 @@
+{
+    "elements": [
+        {
+            "name": "EXIT_WALL_LEFT_TOP",
+            "type": "wall",
+            "x": 25.0,
+            "y": 2.5,
+            "width": 0.5,
+            "height": 3.0
+        },
+        {
+            "name": "CORRIDOR_D_BOTTOM",
+            "type": "wall",
+            "x": 22.0,
+            "y": -1.25,
+            "width": 9.0,
+            "height": 0.5
+        },
+        {
+            "name": "HUB_WALL_TOP_RIGHT",
+            "type": "wall",
+            "x": 16.75,
+            "y": 3.0,
+            "width": 1.5,
+            "height": 0.5
+        },
+        {
+            "name": "KEY_WALL_BOTTOM_RIGHT",
+            "type": "wall",
+            "x": 16.75,
+            "y": 7.0,
+            "width": 1.5,
+            "height": 0.5
+        },
+        {
+            "name": "CORRIDOR_A_BOTTOM",
+            "type": "wall",
+            "x": 7.0,
+            "y": -1.25,
+            "width": 9.0,
+            "height": 0.5
+        },
+        {
+            "name": "HUB_WALL_RIGHT_TOP",
+            "type": "wall",
+            "x": 17.5,
+            "y": 2.0,
+            "width": 0.5,
+            "height": 2.0
+        },
+        {
+            "name": "KEY_WALL_LEFT",
+            "type": "wall",
+            "x": 11.5,
+            "y": 10.0,
+            "width": 0.5,
+            "height": 6.0
+        },
+        {
+            "name": "WALL_01",
+            "type": "wall",
+            "x": -4.0,
+            "y": 0.0,
+            "width": 1.0,
+            "height": 5.0
+        },
+        {
+            "name": "BUTTON_WALL_LEFT",
+            "type": "wall",
+            "x": 17.5,
+            "y": -10.0,
+            "width": 0.5,
+            "height": 6.0
+        },
+        {
+            "name": "EXIT_WALL_BOTTOM",
+            "type": "wall",
+            "x": 29.0,
+            "y": -4.0,
+            "width": 8.0,
+            "height": 0.5
+        },
+        {
+            "name": "HUB_WALL_TOP_LEFT",
+            "type": "wall",
+            "x": 12.25,
+            "y": 3.0,
+            "width": 1.5,
+            "height": 0.5
+        },
+        {
+            "name": "KEY_WALL_TOP",
+            "type": "wall",
+            "x": 14.5,
+            "y": 13.0,
+            "width": 6.0,
+            "height": 0.5
+        },
+        {
+            "name": "PLAYER_01",
+            "type": "wall",
+            "x": 0.0,
+            "y": 0.0,
+            "width": 0.800000011920929,
+            "height": 0.800000011920929
+        },
+        {
+            "name": "EXIT_WALL_TOP",
+            "type": "wall",
+            "x": 29.0,
+            "y": 4.0,
+            "width": 8.0,
+            "height": 0.5
+        },
+        {
+            "name": "B1",
+            "type": "trigger",
+            "x": 16.0,
+            "y": 11.0,
+            "width": 0.7999992370605469,
+            "height": 0.7999992370605469
+        },
+        {
+            "name": "CORRIDOR_C_LEFT",
+            "type": "wall",
+            "x": 13.0,
+            "y": -5.0,
+            "width": 0.5,
+            "height": 6.0
+        },
+        {
+            "name": "HUB_WALL_BOTTOM_RIGHT",
+            "type": "wall",
+            "x": 16.75,
+            "y": -3.0,
+            "width": 1.5,
+            "height": 0.5
+        },
+        {
+            "name": "BUTTON_WALL_TOP",
+            "type": "wall",
+            "x": 14.5,
+            "y": -13.0,
+            "width": 6.0,
+            "height": 0.5
+        },
+        {
+            "name": "BUTTON_WALL_BOTTOM_LEFT",
+            "type": "wall",
+            "x": 16.75,
+            "y": -7.0,
+            "width": 1.5,
+            "height": 0.5
+        },
+        {
+            "name": "FORBIDDEN_ZONE_A",
+            "type": "trigger",
+            "x": 7.0,
+            "y": 2.0,
+            "width": 9.0,
+            "height": 1.0
+        },
+        {
+            "name": "CORRIDOR_C_RIGHT",
+            "type": "wall",
+            "x": 16.0,
+            "y": -5.0,
+            "width": 0.5,
+            "height": 6.0
+        },
+        {
+            "name": "WALL_04",
+            "type": "wall",
+            "x": 0.0,
+            "y": -2.5,
+            "width": 8.0,
+            "height": 1.0
+        },
+        {
+            "name": "HUB_WALL_LEFT_BOTTOM",
+            "type": "wall",
+            "x": 11.5,
+            "y": -2.0,
+            "width": 0.5,
+            "height": 2.0
+        },
+        {
+            "name": "KEY_WALL_BOTTOM_LEFT",
+            "type": "wall",
+            "x": 12.25,
+            "y": 7.0,
+            "width": 1.5,
+            "height": 0.5
+        },
+        {
+            "name": "KEY_01",
+            "type": "trigger",
+            "x": 13.0,
+            "y": 11.0,
+            "width": 1.0,
+            "height": 1.0
+        },
+        {
+            "name": "EXIT_WALL_RIGHT",
+            "type": "wall",
+            "x": 33.0,
+            "y": 0.0,
+            "width": 0.5,
+            "height": 8.0
+        },
+        {
+            "name": "WALL_02_BOTTOM",
+            "type": "wall",
+            "x": 4.0,
+            "y": -1.75,
+            "width": 1.0,
+            "height": 1.5
+        },
+        {
+            "name": "KEY_WALL_RIGHT",
+            "type": "wall",
+            "x": 17.5,
+            "y": 10.0,
+            "width": 0.5,
+            "height": 6.0
+        },
+        {
+            "name": "WALL_03",
+            "type": "wall",
+            "x": 0.0,
+            "y": 2.5,
+            "width": 8.0,
+            "height": 1.0
+        },
+        {
+            "name": "BUTTON_WALL_BOTTOM_RIGHT",
+            "type": "wall",
+            "x": 12.25,
+            "y": -7.0,
+            "width": 1.5,
+            "height": 0.5
+        },
+        {
+            "name": "HUB_WALL_RIGHT_BOTTOM",
+            "type": "wall",
+            "x": 17.5,
+            "y": -2.0,
+            "width": 0.5,
+            "height": 2.0
+        },
+        {
+            "name": "HUB_WALL_BOTTOM_LEFT",
+            "type": "wall",
+            "x": 12.25,
+            "y": -3.0,
+            "width": 1.5,
+            "height": 0.5
+        },
+        {
+            "name": "B2",
+            "type": "trigger",
+            "x": 13.0,
+            "y": -10.0,
+            "width": 0.7999992370605469,
+            "height": 0.7999992370605469
+        },
+        {
+            "name": "CORRIDOR_B_RIGHT",
+            "type": "wall",
+            "x": 16.0,
+            "y": 6.0,
+            "width": 0.5,
+            "height": 6.0
+        },
+        {
+            "name": "CORRIDOR_D_TOP",
+            "type": "wall",
+            "x": 22.0,
+            "y": 1.25,
+            "width": 9.0,
+            "height": 0.5
+        },
+        {
+            "name": "CORRIDOR_B_LEFT",
+            "type": "wall",
+            "x": 13.0,
+            "y": 6.0,
+            "width": 0.5,
+            "height": 6.0
+        },
+        {
+            "name": "HUB_WALL_LEFT_TOP",
+            "type": "wall",
+            "x": 11.5,
+            "y": 2.0,
+            "width": 0.5,
+            "height": 2.0
+        },
+        {
+            "name": "EXIT_01",
+            "type": "trigger",
+            "x": 29.0,
+            "y": 0.0,
+            "width": 3.0,
+            "height": 3.0
+        },
+        {
+            "name": "BUTTON_WALL_RIGHT",
+            "type": "wall",
+            "x": 11.5,
+            "y": -10.0,
+            "width": 0.5,
+            "height": 6.0
+        },
+        {
+            "name": "WALL_02_TOP",
+            "type": "wall",
+            "x": 4.0,
+            "y": 1.75,
+            "width": 1.0,
+            "height": 1.5
+        },
+        {
+            "name": "EXIT_WALL_LEFT_BOTTOM",
+            "type": "wall",
+            "x": 25.0,
+            "y": -2.5,
+            "width": 0.5,
+            "height": 3.0
+        }
+    ]
+}

@@ -1,0 +1,36 @@
+{
+  "anomalyId": "ANOM-live-4-KEY_STATE_FAILURE",
+  "ruleId": "KEY_STATE_FAILURE",
+  "ruleName": "Key State Failure",
+  "timestamp": "2026-12-08T15:52:47Z",
+  "testRunId": "live",
+  "gameTime": 176.169,
+  "severity": "high",
+  "detectionStatus": "confirmed",
+  "summary": "Key interaction occurred, but player.hasKey remained false.",
+  "playerX": 12.885013580322266,
+  "playerY": 10.485003471374512,
+  "expected": {},
+  "observed": {
+    "playerX": 12.885013580322266,
+    "playerY": 10.485003471374512,
+    "hasKey": false,
+    "button1Pressed": false,
+    "button2Pressed": false,
+    "exitUnlocked": true
+  },
+  "recentActions": [],
+  "stateSnapshots": [
+    {
+      "playerX": 12.885013580322266,
+      "playerY": 10.485003471374512,
+      "gameTime": 176.169,
+      "hasKey": false,
+      "button1Pressed": false,
+      "button2Pressed": false,
+      "exitUnlocked": true
+    }
+  ],
+  "seededBugs": {},
+  "limitations": "Captured from live Unity BugReportManager (bridge/bug_reports.jsonl)."
+}

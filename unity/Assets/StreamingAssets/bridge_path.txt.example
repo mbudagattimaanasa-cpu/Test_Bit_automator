@@ -1,0 +1,4 @@
+# Copy to bridge_path.txt and put one absolute directory on a single line
+# if Unity cannot use <repo>/bridge (Application.dataPath/../../bridge).
+# Example:
+# C:/CSBS/Gaming-Agent/bridge

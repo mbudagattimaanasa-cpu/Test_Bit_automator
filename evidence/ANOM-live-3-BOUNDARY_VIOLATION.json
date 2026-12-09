@@ -1,0 +1,36 @@
+{
+  "anomalyId": "ANOM-live-3-BOUNDARY_VIOLATION",
+  "ruleId": "BOUNDARY_VIOLATION",
+  "ruleName": "Boundary Violation",
+  "timestamp": "2026-12-08T15:52:47Z",
+  "testRunId": "live",
+  "gameTime": 89.78,
+  "severity": "high",
+  "detectionStatus": "confirmed",
+  "summary": "Player entered an area that should be unreachable.",
+  "playerX": 2.0850002765655518,
+  "playerY": 1.1149985790252686,
+  "expected": {},
+  "observed": {
+    "playerX": 2.0850002765655518,
+    "playerY": 1.1149985790252686,
+    "hasKey": false,
+    "button1Pressed": false,
+    "button2Pressed": false,
+    "exitUnlocked": true
+  },
+  "recentActions": [],
+  "stateSnapshots": [
+    {
+      "playerX": 2.0850002765655518,
+      "playerY": 1.1149985790252686,
+      "gameTime": 89.78,
+      "hasKey": false,
+      "button1Pressed": false,
+      "button2Pressed": false,
+      "exitUnlocked": true
+    }
+  ],
+  "seededBugs": {},
+  "limitations": "Captured from live Unity BugReportManager (bridge/bug_reports.jsonl)."
+}

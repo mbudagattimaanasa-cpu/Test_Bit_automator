@@ -1,0 +1,36 @@
+{
+  "anomalyId": "ANOM-live-1-INVALID_EXIT_UNLOCK",
+  "ruleId": "INVALID_EXIT_UNLOCK",
+  "ruleName": "Invalid Exit Unlock",
+  "timestamp": "2026-12-08T15:52:47Z",
+  "testRunId": "live",
+  "gameTime": 0.0,
+  "severity": "high",
+  "detectionStatus": "confirmed",
+  "summary": "Exit unlocked while required objectives were incomplete.",
+  "playerX": 0.0,
+  "playerY": 0.0,
+  "expected": {},
+  "observed": {
+    "playerX": 0.0,
+    "playerY": 0.0,
+    "hasKey": false,
+    "button1Pressed": false,
+    "button2Pressed": false,
+    "exitUnlocked": true
+  },
+  "recentActions": [],
+  "stateSnapshots": [
+    {
+      "playerX": 0.0,
+      "playerY": 0.0,
+      "gameTime": 0.0,
+      "hasKey": false,
+      "button1Pressed": false,
+      "button2Pressed": false,
+      "exitUnlocked": true
+    }
+  ],
+  "seededBugs": {},
+  "limitations": "Captured from live Unity BugReportManager (bridge/bug_reports.jsonl)."
+}

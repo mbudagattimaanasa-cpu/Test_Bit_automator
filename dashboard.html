@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TEST_BIT Automator v1.0.0 // QA Dashboard</title>
+  <script>
+    // Live Server WebSocket Interceptor: Ignore automatic reload triggers from data writes
+    (function () {
+      if (!('WebSocket' in window)) return;
+      var NativeWebSocket = window.WebSocket;
+      window.WebSocket = function (url, protocols) {
+        var ws = protocols ? new NativeWebSocket(url, protocols) : new NativeWebSocket(url);
+        if (typeof url === 'string' && url.includes('/ws')) {
+          var customHandler = null;
+          Object.defineProperty(ws, 'onmessage', {
+            get: function () {
+              return customHandler;
+            },
+            set: function (handler) {
+              customHandler = function (evt) {
+                if (evt && evt.data === 'reload') {
+                  console.log('[LIVE_SERVER] Suppressed full reload; live updates handled incrementally.');
+                  return;
+                }
+                if (typeof handler === 'function') {
+                  handler.apply(this, arguments);
+                }
+              };
+            },
+            configurable: true
+          });
+        }
+        return ws;
+      };
+      window.WebSocket.prototype = NativeWebSocket.prototype;
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #000000;
+      --fg: #00ff41;
+      --fg-dim: rgba(0, 255, 65, 0.40);
+      --fg-faint: rgba(0, 255, 65, 0.08);
+      --border: #00ff41;
+      --border-dim: rgba(0, 255, 65, 0.25);
+      --bug-red: #ff2a2a;
+      --font-mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      scrollbar-color: var(--fg) var(--bg);
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--font-mono);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      font-size: 11px;
+    }
+
+    /* TOPBAR */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      height: 42px;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .brand-badge {
+      background: var(--fg);
+      color: var(--bg);
+      font-weight: 700;
+      padding: 3px 8px;
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--fg);
+      padding: 2px 7px;
+      font-size: 10px;
+      background: var(--fg-faint);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .blink-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--fg);
+      border-radius: 50%;
+      box-shadow: 0 0 6px var(--fg);
+      animation: blink 1.2s infinite;
+    }
+
+    @keyframes blink {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.25;
+      }
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 10px;
+      flex-shrink: 0;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .topbar-btn {
+      background: transparent;
+      border: 1px solid var(--border-dim);
+      color: var(--fg);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 5px;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.15s ease;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .topbar-btn:hover {
+      background: var(--fg);
+      color: var(--bg);
+      border-color: var(--fg);
+    }
+
+    .beta-tag {
+      font-size: 8px;
+      font-weight: 400;
+      opacity: 0.85;
+      text-transform: lowercase;
+      margin-left: 2px;
+    }
+
+    .path-menu-wrap {
+      position: relative;
+      display: inline-flex;
+      flex-shrink: 0;
+    }
+
+    #pathMenu {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      min-width: 260px;
+      background: var(--bg);
+      border: 1px solid var(--fg);
+      padding: 8px;
+      z-index: 2000;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.85);
+    }
+
+    .path-current-label {
+      font-size: 9px;
+      color: var(--fg-dim);
+      border-bottom: 1px solid var(--border-dim);
+      padding-bottom: 4px;
+      word-break: break-all;
+    }
+
+    .path-menu-btn {
+      background: transparent;
+      border: 1px solid var(--border-dim);
+      color: var(--fg);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 4px 8px;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .path-menu-btn:hover {
+      background: var(--fg);
+      color: var(--bg);
+      border-color: var(--fg);
+    }
+
+    #pathInputForm {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      border-top: 1px solid var(--border-dim);
+      padding-top: 6px;
+    }
+
+    #projectPathInput {
+      background: #020202;
+      border: 1px solid var(--border);
+      color: var(--fg);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 4px 6px;
+      outline: none;
+      width: 100%;
+    }
+
+    .path-form-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .path-form-actions .path-menu-btn {
+      flex: 1;
+      text-align: center;
+    }
+
+    .meta-tag {
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .meta-tag strong {
+      color: var(--fg);
+    }
+
+    /* 4-COLUMN MAIN GRID */
+    .grid-container {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(180px, 0.85fr) minmax(320px, 1.55fr) minmax(320px, 1.55fr) minmax(260px, 1.1fr);
+      grid-template-rows: auto auto;
+      gap: 10px;
+      padding: 10px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      align-items: start;
+    }
+
+    .panel {
+      border: 1px solid var(--border-dim);
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .panel-controls {
+      grid-column: 1;
+      grid-row: 1 / 3;
+    }
+
+    .panel-map {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    .panel-heatmap {
+      grid-column: 3;
+      grid-row: 1;
+    }
+
+    .telemetry-panel {
+      grid-column: 2 / 4;
+      grid-row: 2;
+      height: 180px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #telemetryLog {
+      flex: 1;
+      padding: 8px 10px;
+      margin: 0;
+      color: var(--fg);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      line-height: 1.4;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+      background: #020202;
+    }
+
+    .panel-oracles {
+      grid-column: 4;
+      grid-row: 1 / 3;
+      height: 100%;
+      min-height: 520px;
+    }
+
+    .panel-header {
+      background: var(--fg-faint);
+      border-bottom: 1px solid var(--border);
+      padding: 6px 8px;
+      font-weight: 700;
+      font-size: 10px;
+      letter-spacing: 0.03em;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+      gap: 2px 6px;
+    }
+
+    .panel-content {
+      padding: 10px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* CONTROLS */
+    .control-group {
+      border: 1px solid var(--border-dim);
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .group-title {
+      font-size: 9px;
+      color: var(--fg-dim);
+      text-transform: uppercase;
+    }
+
+    /* AGENT TOGGLES */
+    .agent-toggles {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .agent-toggle {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      padding: 3px 4px;
+      border: 1px solid transparent;
+      user-select: none;
+      transition: all 0.15s ease;
+      font-size: 10px;
+    }
+
+    .agent-toggle:hover {
+      background: var(--fg-faint);
+      border-color: var(--border-dim);
+    }
+
+    .agent-toggle.active {
+      color: var(--fg);
+    }
+
+    .agent-toggle span {
+      font-weight: 700;
+      color: var(--fg);
+      font-family: var(--font-mono);
+      letter-spacing: 0.05em;
+    }
+
+    .heatmap-sampling {
+      color: var(--fg-dim);
+      font-size: 9px;
+      padding-top: 5px;
+      padding-left: 10px;
+      padding-right: 10px;
+      background: var(--bg);
+      letter-spacing: 0.05em;
+    }
+
+    /* UTILITY WEIGHT SLIDERS */
+    .weight-control {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin-bottom: 2px;
+    }
+
+    .weight-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+    }
+
+    .weight-val {
+      font-weight: 700;
+      color: var(--fg);
+      font-family: var(--font-mono);
+    }
+
+    .custom-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 4px;
+      background: var(--border-dim);
+      outline: none;
+      border: 1px solid var(--border-dim);
+      margin: 4px 0 2px 0;
+      cursor: pointer;
+    }
+
+    .custom-slider::-webkit-slider-runnable-track {
+      width: 100%;
+      height: 4px;
+      background: var(--border-dim);
+      border: none;
+    }
+
+    .custom-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 12px;
+      height: 12px;
+      background: var(--fg);
+      border: 2px solid var(--bg);
+      cursor: pointer;
+      margin-top: -4px;
+      box-shadow: 0 0 4px var(--fg);
+    }
+
+    .custom-slider::-moz-range-track {
+      width: 100%;
+      height: 4px;
+      background: var(--border-dim);
+      border: none;
+    }
+
+    .custom-slider::-moz-range-thumb {
+      width: 12px;
+      height: 12px;
+      background: var(--fg);
+      border: 2px solid var(--bg);
+      cursor: pointer;
+      box-shadow: 0 0 4px var(--fg);
+    }
+
+    /* BEHAVIOR TREE */
+    .behavior-tree {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      line-height: 1.6;
+    }
+
+    .tree-node {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 1px 2px;
+    }
+
+    .tree-branch {
+      color: var(--fg-dim);
+      font-family: var(--font-mono);
+      user-select: none;
+    }
+
+    .node-name {
+      padding: 1px 4px;
+      color: var(--fg);
+      transition: all 0.15s ease;
+    }
+
+    .active-node,
+    .tree-node.active-node .node-name {
+      background: var(--fg) !important;
+      color: var(--bg) !important;
+      font-weight: bold;
+    }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px dashed var(--fg-faint);
+      padding-bottom: 2px;
+    }
+
+    .btn {
+      background: transparent;
+      border: 1px solid var(--fg);
+      color: var(--fg);
+      padding: 5px 8px;
+      font-family: inherit;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover,
+    .btn-active {
+      background: var(--fg);
+      color: var(--bg);
+    }
+
+    /* VIEWPORT CANVAS CONTAINERS */
+    .canvas-viewport {
+      width: 100%;
+      aspect-ratio: 38 / 27;
+      position: relative;
+      border: 1px solid var(--border-dim);
+      background: #314d79;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .map-stats {
+      border-top: 1px solid var(--border);
+      padding: 8px 10px;
+      background: var(--bg);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+      font-size: 10px;
+    }
+
+    /* HEATMAP STATS & LEGEND */
+    .heatmap-stats {
+      border-top: 1px solid var(--border);
+      padding: 8px 10px;
+      background: var(--bg);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+      font-size: 10px;
+    }
+
+    .heatmap-legend {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-bar {
+      display: flex;
+      height: 10px;
+      width: 100px;
+      border: 1px solid var(--border-dim);
+    }
+
+    .legend-step {
+      flex: 1;
+      height: 100%;
+      background: var(--fg);
+    }
+
+    /* ORACLES / STATE */
+    .oracle-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 200px;
+      overflow-y: auto;
+      border: 1px solid var(--border-dim);
+      padding: 5px;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(-2px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .fade-in {
+      animation: fadeIn 0.25s ease-out;
+    }
+
+    .oracle-card {
+      border: 1px solid var(--border-dim);
+      padding: 6px;
+      background: var(--bg);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: all 0.15s ease;
+    }
+
+    .oracle-card:hover {
+      border-color: var(--fg);
+      background: var(--fg-faint);
+    }
+
+    .oracle-card.active {
+      border-color: var(--fg);
+      background: var(--fg);
+      color: var(--bg);
+    }
+
+    .oracle-card.active .oracle-meta {
+      color: #000000;
+    }
+
+    .oracle-title {
+      font-weight: 700;
+      font-size: 10px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .oracle-meta {
+      font-size: 9px;
+      color: var(--fg-dim);
+    }
+
+    .evidence-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--border-dim);
+      overflow: hidden;
+      min-height: 160px;
+    }
+
+    .evidence-tab-bar {
+      display: flex;
+      border-bottom: 1px solid var(--border-dim);
+      background: var(--fg-faint);
+    }
+
+    .evidence-tab {
+      padding: 5px 10px;
+      font-size: 9px;
+      font-weight: 700;
+      cursor: pointer;
+      border-right: 1px solid var(--border-dim);
+    }
+
+    .evidence-tab.active {
+      background: var(--fg);
+      color: var(--bg);
+    }
+
+    #evidenceViewer {
+      flex: 1;
+      padding: 8px;
+      font-size: 10px;
+      line-height: 1.4;
+      white-space: pre-wrap;
+      overflow-y: auto;
+      color: var(--fg);
+      background: #020202;
+    }
+  </style>
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand-badge">TEST_BIT Automator v1.0.0</div>
+      <div class="live-pill"><span class="blink-dot"></span> LIVE SYSTEM</div>
+    </div>
+    <div class="topbar-right">
+      <div class="topbar-actions" id="topbarActions">
+        <div class="path-menu-wrap" id="pathMenuWrap">
+          <button class="topbar-btn" id="btnPath">[ PATH ] <span class="beta-tag">beta</span></button>
+          <div id="pathMenu" role="menu">
+            <div class="path-current-label" id="currentProjectPathLabel">My project (Level_01.unity)</div>
+            <button class="path-menu-btn" id="btnAddProjectPath">Add path of other project</button>
+            <button class="path-menu-btn" id="btnUpdateProjectPath">Update path</button>
+            <div id="pathInputForm" style="display: none;">
+              <input type="text" id="projectPathInput" placeholder="C:\Path\To\Your2DUnityGame" />
+              <div class="path-form-actions">
+                <button class="path-menu-btn" id="btnPathConfirm">Confirm</button>
+                <button class="path-menu-btn" id="btnPathCancel">Cancel</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <button class="topbar-btn" id="btnBridge">[ BRIDGE ]</button>
+        <button class="topbar-btn" id="btnPlay">[ PLAY ]</button>
+        <button class="topbar-btn" id="btnPause">[ PAUSE ]</button>
+        <button class="topbar-btn" id="btnRec">[ REC ]</button>
+      </div>
+      <div class="meta-tag">GEOMETRY_SOURCE: <strong>level_data.json</strong></div>
+      <div class="meta-tag">HEATMAP_SOURCE: <strong>heatmap_latest.json</strong></div>
+      <div class="meta-tag">SCENE: <strong id="sceneMetaValue">Level_01.unity</strong></div>
+    </div>
+  </header>
+
+  <main class="grid-container">
+    <!-- COLUMN 1: 01 EXPLORATION_CONTROLLER -->
+    <aside class="panel panel-controls">
+      <div class="panel-header">
+        <span>01 EXPLORATION_CONTROLLER</span>
+        <span>[SYS.01]</span>
+      </div>
+      <div class="panel-content">
+        <!-- SECTION 1: ACTIVE AGENT -->
+        <div class="control-group">
+          <div class="group-title">// ACTIVE_AGENT</div>
+          <div class="agent-toggles" id="agentToggles">
+            <div class="agent-toggle active" data-agent="utility"><span>[ X ]</span> Utility-Scoring Agent</div>
+            <div class="agent-toggle" data-agent="random"><span>[   ]</span> Random Fuzzing Agent</div>
+            <div class="agent-toggle" data-agent="human"><span>[   ]</span> Human Playtest</div>
+          </div>
+        </div>
+
+        <!-- SECTION 2: UTILITY WEIGHTS (TUNING) -->
+        <div class="control-group">
+          <div class="group-title">// UTILITY_WEIGHTS (TUNING)</div>
+          <div class="weight-control">
+            <div class="weight-label-row">
+              <span>Novelty</span>
+              <span id="valNovelty" class="weight-val">1.00</span>
+            </div>
+            <input type="range" id="sliderNovelty" min="0" max="2" step="0.05" value="1.00" class="custom-slider">
+          </div>
+          <div class="weight-control">
+            <div class="weight-label-row">
+              <span>Proximity</span>
+              <span id="valProximity" class="weight-val">0.50</span>
+            </div>
+            <input type="range" id="sliderProximity" min="0" max="2" step="0.05" value="0.50" class="custom-slider">
+          </div>
+          <div class="weight-control">
+            <div class="weight-label-row">
+              <span>VisitPenalty</span>
+              <span id="valVisitPenalty" class="weight-val">0.80</span>
+            </div>
+            <input type="range" id="sliderVisitPenalty" min="0" max="2" step="0.05" value="0.80" class="custom-slider">
+          </div>
+        </div>
+
+        <!-- SECTION 3: BEHAVIOR TREE -->
+        <div class="control-group">
+          <div class="group-title">// BEHAVIOR_TREE</div>
+          <ul class="behavior-tree" id="behaviorTree">
+            <li class="tree-node" data-node="root">
+              <span class="tree-branch">●</span>
+              <span class="node-name">Priority_Selector</span>
+            </li>
+            <li class="tree-node" data-node="stuck">
+              <span class="tree-branch">├──</span>
+              <span class="node-name">Handle_Stuck_State</span>
+            </li>
+            <li class="tree-node" data-node="interact">
+              <span class="tree-branch">├──</span>
+              <span class="node-name">Interact_Target</span>
+            </li>
+            <li class="tree-node active-node" data-node="navigate">
+              <span class="tree-branch">└──</span>
+              <span class="node-name active-node">Navigate_Corridor</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- ACTIONS -->
+        <div class="control-group">
+          <div class="group-title">// ACTIONS</div>
+          <button class="btn btn-active" onclick="refreshAll()">RELOAD DATA</button>
+          <button class="btn" onclick="resetProjection()">RESET CAMERAS</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- COLUMN 2: UNITY_GAME_VIEW -->
+    <section class="panel panel-map">
+      <div class="panel-header">
+        <span>UNITY_GAME_VIEW // 4K LIVE MAP</span>
+        <span id="gameViewInfo">LOADING...</span>
+      </div>
+
+      <div id="gameMapContainer" class="canvas-viewport">
+        <canvas id="gameMapCanvas"></canvas>
+      </div>
+
+      <div class="map-stats">
+        <span>BOUNDS: 38.0 x 27.0 UNITS</span>
+        <span>LEVEL: Level_01.unity</span>
+      </div>
+    </section>
+
+    <!-- COLUMN 3: VISITATION_HEATMAP -->
+    <section class="panel panel-heatmap">
+      <div class="panel-header">
+        <span>VISITATION_HEATMAP // EXPLORATION</span>
+        <span id="heatmapCellCount">0 CELLS</span>
+      </div>
+
+      <div id="heatmapContainer" class="canvas-viewport">
+        <canvas id="heatmapCanvas"></canvas>
+      </div>
+
+      <div class="heatmap-sampling" id="heatmapSamplingLabel">SAMPLING: UTILITY-WEIGHTED (LEVEL 01)</div>
+
+      <div class="heatmap-stats">
+        <div class="heatmap-legend">
+          <span>1 VISIT</span>
+          <div class="legend-bar">
+            <div class="legend-step" style="opacity: 0.2"></div>
+            <div class="legend-step" style="opacity: 0.4"></div>
+            <div class="legend-step" style="opacity: 0.6"></div>
+            <div class="legend-step" style="opacity: 0.8"></div>
+            <div class="legend-step" style="opacity: 1.0"></div>
+          </div>
+          <span>10+ VISITS</span>
+        </div>
+        <div id="totalVisitsCounter">TOTAL VISITS: 0</div>
+      </div>
+    </section>
+
+    <!-- TELEMETRY_STREAM PANEL (beneath Game View and Heatmap) -->
+    <section class="panel telemetry-panel">
+      <div class="panel-header">
+        <span>TELEMETRY_STREAM</span>
+        <span>[LIVE_FEED]</span>
+      </div>
+      <pre id="telemetryLog"></pre>
+    </section>
+
+    <!-- COLUMN 4: WATCHDOG_ORACLES -->
+    <aside class="panel panel-oracles">
+      <div class="panel-header">
+        <span>WATCHDOG_ORACLES</span>
+        <span id="oracleCount">5 DETECTIONS</span>
+      </div>
+      <div class="panel-content">
+        <div class="oracle-list" id="oracleList"></div>
+
+        <div class="evidence-container">
+          <div class="evidence-tab-bar">
+            <div class="evidence-tab active" id="tabJson" onclick="setEvidenceTab('json')">EVIDENCE JSON</div>
+            <div class="evidence-tab" id="tabMd" onclick="setEvidenceTab('md')">QA TICKET MD</div>
+          </div>
+          <pre id="evidenceViewer">Awaiting selection...</pre>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script src="mapRenderer.js"></script>
+  <script src="app.js"></script>
+</body>
+
+</html>

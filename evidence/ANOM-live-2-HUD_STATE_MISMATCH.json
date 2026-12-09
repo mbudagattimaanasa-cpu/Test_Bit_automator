@@ -1,0 +1,36 @@
+{
+  "anomalyId": "ANOM-live-2-HUD_STATE_MISMATCH",
+  "ruleId": "HUD_STATE_MISMATCH",
+  "ruleName": "Hud State Mismatch",
+  "timestamp": "2026-12-08T15:52:47Z",
+  "testRunId": "live",
+  "gameTime": 0.0,
+  "severity": "medium",
+  "detectionStatus": "confirmed",
+  "summary": "HUD key status does not match the player's actual hasKey state.",
+  "playerX": 0.0,
+  "playerY": 0.0,
+  "expected": {},
+  "observed": {
+    "playerX": 0.0,
+    "playerY": 0.0,
+    "hasKey": false,
+    "button1Pressed": false,
+    "button2Pressed": false,
+    "exitUnlocked": true
+  },
+  "recentActions": [],
+  "stateSnapshots": [
+    {
+      "playerX": 0.0,
+      "playerY": 0.0,
+      "gameTime": 0.0,
+      "hasKey": false,
+      "button1Pressed": false,
+      "button2Pressed": false,
+      "exitUnlocked": true
+    }
+  ],
+  "seededBugs": {},
+  "limitations": "Captured from live Unity BugReportManager (bridge/bug_reports.jsonl)."
+}

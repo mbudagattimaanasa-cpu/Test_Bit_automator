@@ -1,0 +1,48 @@
+# Runtime bridge and generated artifacts
+bridge/*.txt
+bridge/*.jsonl
+bridge/*.json
+!bridge/.gitkeep
+reports/*.md
+!reports/.gitkeep
+evidence/*.json
+!evidence/.gitkeep
+python/**/__pycache__/
+python/.pytest_cache/
+*.pyc
+
+# Secrets
+.env
+*.pem
+
+# Unity generated
+unity/Library/
+unity/Temp/
+unity/Logs/
+unity/Obj/
+unity/UserSettings/
+unity/MemoryCaptures/
+unity/*.csproj
+unity/*.sln
+unity/*.apk
+unity/*.unitypackage
+unity/.vs/
+
+# Static dashboard assets for Vercel deployment
+!evidence/level_data.json
+!evidence/map_bounds.json
+!evidence/heatmap_latest.json
+!evidence/live_telemetry.json
+!evidence/ANOM-*.json
+!reports/BUG_*.md
+
+# Exclude heavy media, backups, logs, and scratch artifacts
+backups/
+clips/
+evidence/frames_*/
+evidence/*.mp4
+evidence/debug_raw_plot.png
+verification/
+*.log
+python/trajectory_*.jsonl
+reports/.processed_ids.json

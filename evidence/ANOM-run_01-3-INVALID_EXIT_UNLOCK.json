@@ -1,0 +1,59 @@
+{
+  "anomalyId": "ANOM-run_01-3-INVALID_EXIT_UNLOCK",
+  "ruleId": "INVALID_EXIT_UNLOCK",
+  "ruleName": "Exit Unlocked Prematurely",
+  "timestamp": "2026-11-03T00:17:30Z",
+  "testRunId": "run_01",
+  "gameTime": 12.1,
+  "severity": "high",
+  "detectionStatus": "confirmed",
+  "summary": "Exit door unlocked while required objectives (key & 2 buttons) were incomplete.",
+  "expected": {
+    "hasKey": true,
+    "button1Pressed": true,
+    "button2Pressed": true
+  },
+  "observed": {
+    "hasKey": true,
+    "button1Pressed": false,
+    "button2Pressed": false,
+    "exitUnlocked": true
+  },
+  "recentActions": [
+    {
+      "seq": 48,
+      "command": "MOVE_RIGHT",
+      "playerX": 25.0,
+      "playerY": 0.0,
+      "gameTime": 11.8
+    },
+    {
+      "seq": 49,
+      "command": "STOP",
+      "playerX": 25.0,
+      "playerY": 0.0,
+      "gameTime": 12.0
+    }
+  ],
+  "stateSnapshots": [
+    {
+      "seq": 50,
+      "playerX": 25.0,
+      "playerY": 0.0,
+      "hasKey": true,
+      "button1Pressed": false,
+      "button2Pressed": false,
+      "exitUnlocked": true
+    }
+  ],
+  "seededBugs": {
+    "keyPickupBug": false,
+    "buttonStateBug": false,
+    "exitUnlockBug": true,
+    "collisionBug": false,
+    "hudStateBug": false
+  },
+  "limitations": "Captured at detection time with rolling evidence buffer. Replay is best-effort.",
+  "playerX": 25.0,
+  "playerY": 0.0
+}

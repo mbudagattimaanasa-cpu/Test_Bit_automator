@@ -1,0 +1,52 @@
+{
+  "anomalyId": "ANOM-run_01-5-BOUNDARY_VIOLATION",
+  "ruleId": "BOUNDARY_VIOLATION",
+  "ruleName": "Wall Collision Invariant Breach",
+  "timestamp": "2026-11-03T00:19:20Z",
+  "testRunId": "run_01",
+  "gameTime": 18.0,
+  "severity": "high",
+  "detectionStatus": "confirmed",
+  "summary": "Player clipped through walls into forbidden zone FORBIDDEN_ZONE_A.",
+  "expected": {
+    "zoneAccessible": false
+  },
+  "observed": {
+    "playerInForbiddenZone": true,
+    "zone": "FORBIDDEN_ZONE_A"
+  },
+  "recentActions": [
+    {
+      "seq": 75,
+      "command": "MOVE_UP",
+      "playerX": -4.0,
+      "playerY": 0.0,
+      "gameTime": 17.5
+    },
+    {
+      "seq": 76,
+      "command": "MOVE_UP",
+      "playerX": -4.0,
+      "playerY": 0.0,
+      "gameTime": 18.0
+    }
+  ],
+  "stateSnapshots": [
+    {
+      "seq": 77,
+      "playerX": -4.0,
+      "playerY": 0.0,
+      "inForbiddenZone": true
+    }
+  ],
+  "seededBugs": {
+    "keyPickupBug": false,
+    "buttonStateBug": false,
+    "exitUnlockBug": false,
+    "collisionBug": true,
+    "hudStateBug": false
+  },
+  "limitations": "Captured at detection time with rolling evidence buffer. Replay is best-effort.",
+  "playerX": -4.0,
+  "playerY": 0.0
+}

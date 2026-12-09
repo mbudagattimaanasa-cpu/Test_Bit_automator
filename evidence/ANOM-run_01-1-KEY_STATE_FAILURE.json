@@ -1,0 +1,53 @@
+{
+  "anomalyId": "ANOM-run_01-1-KEY_STATE_FAILURE",
+  "ruleId": "KEY_STATE_FAILURE",
+  "ruleName": "Key Pickup State Failure",
+  "timestamp": "2026-11-03T00:15:00Z",
+  "testRunId": "run_01",
+  "gameTime": 4.25,
+  "severity": "high",
+  "detectionStatus": "confirmed",
+  "summary": "Key collision occurred, but player.hasKey remained false.",
+  "expected": {
+    "hasKey": true
+  },
+  "observed": {
+    "hasKey": false
+  },
+  "recentActions": [
+    {
+      "seq": 15,
+      "command": "MOVE_RIGHT",
+      "playerX": 13.0,
+      "playerY": 11.0,
+      "gameTime": 4.0
+    },
+    {
+      "seq": 16,
+      "command": "MOVE_RIGHT",
+      "playerX": 13.0,
+      "playerY": 11.0,
+      "gameTime": 4.2
+    }
+  ],
+  "stateSnapshots": [
+    {
+      "seq": 17,
+      "playerX": 13.0,
+      "playerY": 11.0,
+      "hasKey": false,
+      "keyPresent": false
+    }
+  ],
+  "seededBugs": {
+    "keyPickupBug": true,
+    "buttonStateBug": false,
+    "exitUnlockBug": false,
+    "collisionBug": false,
+    "hudStateBug": false
+  },
+  "limitations": "Captured at detection time with rolling evidence buffer. Replay is best-effort.",
+  "clip": "clips/ANOM-run_01-1-KEY_STATE_FAILURE.mp4",
+  "playerX": 13.0,
+  "playerY": 11.0
+}

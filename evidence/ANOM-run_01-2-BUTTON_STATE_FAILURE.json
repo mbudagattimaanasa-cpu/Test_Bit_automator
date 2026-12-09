@@ -1,0 +1,53 @@
+{
+  "anomalyId": "ANOM-run_01-2-BUTTON_STATE_FAILURE",
+  "ruleId": "BUTTON_STATE_FAILURE",
+  "ruleName": "Button Activation State Failure",
+  "timestamp": "2026-11-03T00:16:10Z",
+  "testRunId": "run_01",
+  "gameTime": 8.5,
+  "severity": "high",
+  "detectionStatus": "confirmed",
+  "summary": "B1 collision occurred, but isPressed remained false.",
+  "expected": {
+    "button": "B1",
+    "isPressed": true
+  },
+  "observed": {
+    "button": "B1",
+    "isPressed": false
+  },
+  "recentActions": [
+    {
+      "seq": 32,
+      "command": "MOVE_UP",
+      "playerX": 16.0,
+      "playerY": 11.0,
+      "gameTime": 8.2
+    },
+    {
+      "seq": 33,
+      "command": "MOVE_UP",
+      "playerX": 16.0,
+      "playerY": 11.0,
+      "gameTime": 8.5
+    }
+  ],
+  "stateSnapshots": [
+    {
+      "seq": 34,
+      "playerX": 16.0,
+      "playerY": 11.0,
+      "button1Pressed": false
+    }
+  ],
+  "seededBugs": {
+    "keyPickupBug": false,
+    "buttonStateBug": true,
+    "exitUnlockBug": false,
+    "collisionBug": false,
+    "hudStateBug": false
+  },
+  "limitations": "Captured at detection time with rolling evidence buffer. Replay is best-effort.",
+  "playerX": 16.0,
+  "playerY": 11.0
+}

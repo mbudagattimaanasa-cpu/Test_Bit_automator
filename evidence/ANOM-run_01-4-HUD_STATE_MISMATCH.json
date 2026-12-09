@@ -1,0 +1,46 @@
+{
+  "anomalyId": "ANOM-run_01-4-HUD_STATE_MISMATCH",
+  "ruleId": "HUD_STATE_MISMATCH",
+  "ruleName": "HUD Display Contradicts Actual Game State",
+  "timestamp": "2026-11-03T00:18:45Z",
+  "testRunId": "run_01",
+  "gameTime": 15.3,
+  "severity": "medium",
+  "detectionStatus": "confirmed",
+  "summary": "HUD key status (False) contradicts actual game state (hasKey=True).",
+  "expected": {
+    "hudShowsKeyCollected": true
+  },
+  "observed": {
+    "hudShowsKeyCollected": false,
+    "actualHasKey": true
+  },
+  "recentActions": [
+    {
+      "seq": 60,
+      "command": "MOVE_RIGHT",
+      "playerX": 13.0,
+      "playerY": 11.0,
+      "gameTime": 15.0
+    }
+  ],
+  "stateSnapshots": [
+    {
+      "seq": 61,
+      "playerX": 13.0,
+      "playerY": 11.0,
+      "hasKey": true,
+      "hudShowsKeyCollected": false
+    }
+  ],
+  "seededBugs": {
+    "keyPickupBug": false,
+    "buttonStateBug": false,
+    "exitUnlockBug": false,
+    "collisionBug": false,
+    "hudStateBug": true
+  },
+  "limitations": "Captured at detection time with rolling evidence buffer. Replay is best-effort.",
+  "playerX": 13.0,
+  "playerY": 11.0
+}

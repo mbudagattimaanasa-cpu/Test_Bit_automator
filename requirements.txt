@@ -1,0 +1,3 @@
+# Optional. The agent, processor, and local Markdown reports use the Python
+# standard library only. Install this extra dependency solely for Gemini tickets:
+google-genai>=1.0.0

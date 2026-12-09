@@ -1,0 +1,8 @@
+{"seq": 1, "command": "MOVE_LEFT", "playerX": 26.74, "playerY": -0.27, "gameTime": 10921.28, "ruleChecks": {"hasKey": false, "button1Pressed": false, "button2Pressed": false, "exitUnlocked": true}}
+{"seq": 2, "command": "MOVE_UP", "playerX": 26.54, "playerY": -0.27, "gameTime": 10921.58, "ruleChecks": {"hasKey": false, "button1Pressed": false, "button2Pressed": false, "exitUnlocked": true}}
+{"seq": 3, "command": "MOVE_LEFT", "playerX": 26.14, "playerY": 0.59, "gameTime": 10921.84, "ruleChecks": {"hasKey": false, "button1Pressed": false, "button2Pressed": false, "exitUnlocked": true}}
+{"seq": 4, "command": "MOVE_LEFT", "playerX": 25.54, "playerY": 0.59, "gameTime": 10922.12, "ruleChecks": {"hasKey": false, "button1Pressed": false, "button2Pressed": false, "exitUnlocked": true}}
+{"seq": 5, "command": "MOVE_LEFT", "playerX": 24.14, "playerY": 0.59, "gameTime": 10922.4, "ruleChecks": {"hasKey": false, "button1Pressed": false, "button2Pressed": false, "exitUnlocked": true}}
+{"seq": 6, "command": "MOVE_LEFT", "playerX": 22.94, "playerY": 0.59, "gameTime": 10922.66, "ruleChecks": {"hasKey": false, "button1Pressed": false, "button2Pressed": false, "exitUnlocked": true}}
+{"seq": 7, "command": "MOVE_LEFT", "playerX": 21.54, "playerY": 0.59, "gameTime": 10922.92, "ruleChecks": {"hasKey": false, "button1Pressed": false, "button2Pressed": false, "exitUnlocked": true}}
+{"seq": 8, "command": "MOVE_LEFT", "playerX": 20.04, "playerY": 0.59, "gameTime": 10923.22, "ruleChecks": {"hasKey": false, "button1Pressed": false, "button2Pressed": false, "exitUnlocked": true}}

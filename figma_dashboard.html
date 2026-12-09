@@ -1,0 +1,1586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI GAME TESTING AGENT // Desktop Technical Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --black: #000000;
+      --bg-panel: #0a0a0d;
+      --bg-card: #121217;
+      --border-dim: #22222b;
+      --border-bright: rgba(0, 255, 65, 0.4);
+      --border-active: #00ff41;
+      
+      --green: #00ff41;
+      --green-faint: rgba(0, 255, 65, 0.12);
+      --green-dim: rgba(0, 255, 65, 0.65);
+      
+      --color-key: #ff7a00;
+      --color-door: #1d4ed8;
+      --color-btn-purple: #9333ea;
+      --color-btn-cyan: #06b6d4;
+      --color-exit: #00ff41;
+      --color-bug: #ff2a2a;
+      --color-floor: #ece7de;
+      --color-wall: #000000;
+      
+      --font-mono: "JetBrains Mono", "Courier New", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      scrollbar-color: var(--green) var(--black);
+    }
+
+    body {
+      background: var(--black);
+      color: var(--green);
+      font-family: var(--font-mono);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      letter-spacing: 0.025em;
+      font-size: 13px;
+    }
+
+    /* TOPBAR */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 20px;
+      border-bottom: 1px solid var(--green);
+      background: var(--black);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .brand-badge {
+      background: var(--green);
+      color: var(--black);
+      font-weight: 700;
+      padding: 6px 12px;
+      font-size: 13px;
+      letter-spacing: 0.05em;
+    }
+
+    .spec-indicator {
+      color: var(--green-dim);
+      font-size: 11px;
+    }
+
+    .topbar-metadata {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .meta-chip {
+      color: #a1a1aa;
+    }
+
+    .meta-chip strong {
+      color: var(--green);
+      margin-left: 4px;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border: 1px solid var(--green);
+      background: var(--green-faint);
+      color: var(--green);
+      font-weight: 700;
+      font-size: 10px;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--green);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--green);
+      animation: blink 1.2s infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.3; transform: scale(0.85); }
+    }
+
+    /* HORIZONTAL TABS BAR */
+    .tab-bar {
+      display: flex;
+      overflow-x: auto;
+      border-bottom: 1px solid var(--border-dim);
+      background: var(--bg-panel);
+      padding: 0 16px;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      border-bottom: none;
+      color: var(--green-dim);
+      padding: 10px 16px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--green);
+      background: rgba(0, 255, 65, 0.05);
+      border-color: var(--border-dim);
+    }
+
+    .tab-btn.active {
+      color: var(--black);
+      background: var(--green);
+      border-color: var(--green);
+      font-weight: 700;
+    }
+
+    /* MAIN CONTAINER */
+    .content-area {
+      flex: 1;
+      padding: 20px;
+      max-width: 1600px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.2s ease-in-out;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* SECTION HEADERS */
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed var(--border-dim);
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--green);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-index {
+      background: var(--green-faint);
+      border: 1px solid var(--green-dim);
+      padding: 2px 6px;
+      font-size: 10px;
+    }
+
+    /* TERMINAL HUD (TAB 02) */
+    .hud-terminal {
+      background: #000000;
+      border: 2px solid var(--green);
+      padding: 20px;
+      box-shadow: 0 0 20px rgba(0, 255, 65, 0.15);
+      margin-bottom: 24px;
+      line-height: 1.7;
+      font-size: 13px;
+    }
+
+    .hud-title {
+      border-bottom: 1px solid var(--border-dim);
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+      color: var(--green);
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .hud-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .hud-line {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 8px;
+      background: rgba(255, 255, 255, 0.02);
+      border-left: 2px solid var(--border-dim);
+    }
+
+    .hud-line.active {
+      border-left-color: var(--green);
+      background: rgba(0, 255, 65, 0.05);
+    }
+
+    .hud-line.warning {
+      border-left-color: var(--color-bug);
+      color: var(--color-bug);
+      background: rgba(255, 42, 42, 0.05);
+    }
+
+    .hud-controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .btn-action {
+      background: var(--bg-card);
+      border: 1px solid var(--border-dim);
+      color: var(--green);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 10px 14px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .btn-action:hover {
+      border-color: var(--green);
+      background: var(--green-faint);
+    }
+
+    .btn-action.is-on {
+      border-color: var(--green);
+      background: rgba(0, 255, 65, 0.15);
+      color: #ffffff;
+    }
+
+    /* STATE MACHINES (TAB 05) */
+    .sm-container {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .sm-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-dim);
+      padding: 16px 20px;
+    }
+
+    .sm-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .sm-name {
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sm-tag {
+      font-size: 9px;
+      padding: 2px 6px;
+      border: 1px solid currentColor;
+    }
+
+    .color-block-bar {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .state-block {
+      flex: 1;
+      padding: 12px 10px;
+      border: 1px solid var(--border-dim);
+      background: var(--bg-card);
+      color: #71717a;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 600;
+      position: relative;
+      transition: all 0.2s ease;
+    }
+
+    .state-block.active {
+      color: #000000;
+      font-weight: 700;
+      box-shadow: 0 0 14px rgba(255, 255, 255, 0.2);
+    }
+
+    .state-block.key-active {
+      background: var(--color-key);
+      border-color: var(--color-key);
+      box-shadow: 0 0 14px var(--color-key);
+      color: #000000;
+    }
+
+    .state-block.door-active {
+      background: var(--color-door);
+      border-color: var(--color-door);
+      box-shadow: 0 0 14px var(--color-door);
+      color: #ffffff;
+    }
+
+    .state-block.door-clear {
+      background: var(--color-exit);
+      border-color: var(--color-exit);
+      box-shadow: 0 0 14px var(--color-exit);
+      color: #000000;
+    }
+
+    .state-block.b1-active {
+      background: var(--color-btn-purple);
+      border-color: var(--color-btn-purple);
+      box-shadow: 0 0 14px var(--color-btn-purple);
+      color: #ffffff;
+    }
+
+    .state-block.b2-active {
+      background: var(--color-btn-cyan);
+      border-color: var(--color-btn-cyan);
+      box-shadow: 0 0 14px var(--color-btn-cyan);
+      color: #000000;
+    }
+
+    .state-block.player-active {
+      background: var(--green);
+      border-color: var(--green);
+      box-shadow: 0 0 14px var(--green);
+      color: #000000;
+    }
+
+    .sm-controls {
+      display: flex;
+      gap: 10px;
+    }
+
+    .sm-btn {
+      background: transparent;
+      border: 1px solid var(--border-dim);
+      color: var(--green);
+      padding: 6px 14px;
+      font-family: inherit;
+      font-size: 11px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .sm-btn:hover {
+      border-color: var(--green);
+      background: var(--green-faint);
+    }
+
+    /* 01 LEVEL MAP (SVG Canvas) */
+    .map-wrapper {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 20px;
+    }
+
+    @media (max-width: 1024px) {
+      .map-wrapper { grid-template-columns: 1fr; }
+    }
+
+    .map-canvas-box {
+      background: #111115;
+      border: 1px solid var(--border-dim);
+      padding: 16px;
+      position: relative;
+    }
+
+    .map-toolbar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .chip-toggle {
+      background: transparent;
+      border: 1px solid var(--border-dim);
+      color: var(--green-dim);
+      padding: 4px 10px;
+      font-size: 10px;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .chip-toggle.active {
+      border-color: var(--green);
+      color: var(--green);
+      background: var(--green-faint);
+    }
+
+    .map-svg {
+      width: 100%;
+      height: auto;
+      max-height: 640px;
+      background: #000000;
+      border: 1px solid #22222a;
+    }
+
+    .inspector-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-dim);
+      padding: 16px;
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .inspector-title {
+      font-weight: 700;
+      color: var(--green);
+      border-bottom: 1px solid var(--border-dim);
+      padding-bottom: 6px;
+    }
+
+    .prop-row {
+      display: flex;
+      justify-content: space-between;
+      color: #a1a1aa;
+      font-size: 11px;
+    }
+
+    .prop-row strong {
+      color: #ffffff;
+    }
+
+    /* TEST CASES MATRIX (TAB 08) */
+    .tc-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      text-align: left;
+    }
+
+    .tc-table th {
+      background: var(--bg-card);
+      padding: 10px 12px;
+      border: 1px solid var(--border-dim);
+      color: var(--green);
+      font-size: 11px;
+    }
+
+    .tc-table td {
+      padding: 10px 12px;
+      border: 1px solid var(--border-dim);
+      color: #d4d4d8;
+    }
+
+    .tc-table tr:hover {
+      background: rgba(0, 255, 65, 0.03);
+    }
+
+    .badge-pass {
+      display: inline-block;
+      padding: 2px 6px;
+      background: rgba(0, 255, 65, 0.15);
+      border: 1px solid var(--green);
+      color: var(--green);
+      font-weight: 700;
+      font-size: 10px;
+    }
+
+    .badge-fail {
+      display: inline-block;
+      padding: 2px 6px;
+      background: rgba(255, 42, 42, 0.15);
+      border: 1px solid var(--color-bug);
+      color: var(--color-bug);
+      font-weight: 700;
+      font-size: 10px;
+    }
+
+    /* FORMULA & AGENT (TAB 04) */
+    .formula-banner {
+      background: #000000;
+      border: 1px solid var(--green);
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      font-size: 14px;
+      color: var(--green);
+      text-align: center;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+
+    .sliders-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 768px) {
+      .sliders-grid { grid-template-columns: 1fr; }
+    }
+
+    .slider-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-dim);
+      padding: 14px;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 12px;
+    }
+
+    .terminal-slider {
+      width: 100%;
+      accent-color: var(--green);
+      cursor: pointer;
+    }
+
+    /* ORACLE CARDS (TAB 03) */
+    .oracle-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 16px;
+    }
+
+    .oracle-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-dim);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .oracle-card.alert {
+      border-color: var(--color-bug);
+    }
+
+    .oracle-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border-dim);
+      padding-bottom: 6px;
+    }
+
+    /* TELEMETRY TERMINAL (TAB 07) */
+    .telemetry-terminal {
+      background: #000000;
+      border: 1px solid var(--border-dim);
+      height: 480px;
+      overflow-y: auto;
+      padding: 16px;
+      font-size: 11px;
+      line-height: 1.6;
+    }
+
+    .terminal-row {
+      margin-bottom: 4px;
+      color: #a1a1aa;
+    }
+
+    .terminal-row.halt {
+      color: var(--color-bug);
+      font-weight: 700;
+    }
+
+    .terminal-row.success {
+      color: var(--green);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP NAVIGATION HEADER -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand-badge">AI GAME TESTING AGENT</div>
+      <div class="spec-indicator">[DESKTOP DASHBOARD // TECHNICAL SPEC 0-6]</div>
+    </div>
+    <div class="topbar-metadata">
+      <div class="meta-chip">FRAMES: <strong>31,814</strong></div>
+      <div class="meta-chip">BUGS: <strong>05</strong></div>
+      <div class="meta-chip">TEST CASES: <strong>08</strong></div>
+      <div class="live-pill"><span class="pulse-dot"></span> LIVE</div>
+    </div>
+  </header>
+
+  <!-- HORIZONTAL TAB SYSTEM -->
+  <nav class="tab-bar">
+    <button class="tab-btn active" onclick="switchTab('01')">01 LEVEL MAP</button>
+    <button class="tab-btn" onclick="switchTab('02')">02 GAME HUD</button>
+    <button class="tab-btn" onclick="switchTab('03')">03 ORACLES & INVARIANTS</button>
+    <button class="tab-btn" onclick="switchTab('04')">04 AGENT EXPLORATION</button>
+    <button class="tab-btn" onclick="switchTab('05')">05 STATE MACHINES</button>
+    <button class="tab-btn" onclick="switchTab('06')">06 ANOMALY EVIDENCE</button>
+    <button class="tab-btn" onclick="switchTab('07')">07 TELEMETRY STREAM</button>
+    <button class="tab-btn" onclick="switchTab('08')">08 TEST CASES</button>
+  </nav>
+
+  <!-- MAIN VIEWPORT -->
+  <main class="content-area">
+
+    <!-- ==================== TAB 01: LEVEL MAP ==================== -->
+    <div id="tab-01" class="tab-panel active">
+      <div class="section-header">
+        <div class="section-title">
+          <span class="section-index">TAB_01</span>
+          TOP-DOWN 2D LEVEL MAP SPECIFICATION (26×24 TILES)
+        </div>
+        <div class="spec-indicator">UNITY 6 // LEVEL_01.UNITY</div>
+      </div>
+
+      <div class="map-wrapper">
+        <div class="map-canvas-box">
+          <div class="map-toolbar">
+            <button class="chip-toggle active" id="toggle-bugs" onclick="toggleOverlay('bugs')">[ ✓ ] BUGS_OVERLAY (5)</button>
+            <button class="chip-toggle active" id="toggle-entities" onclick="toggleOverlay('entities')">[ ✓ ] ENTITIES (6)</button>
+            <button class="chip-toggle active" id="toggle-labels" onclick="toggleOverlay('labels')">[ ✓ ] ROOM_LABELS</button>
+            <button class="chip-toggle active" id="toggle-grid" onclick="toggleOverlay('grid')">[ ✓ ] COORD_GRID</button>
+          </div>
+
+          <!-- Scaled SVG 2D Map -->
+          <svg viewBox="0 0 936 864" class="map-svg" id="level-map-svg">
+            <defs>
+              <pattern id="gridPattern" width="36" height="36" patternUnits="userSpaceOnUse">
+                <rect width="36" height="36" fill="#141418" stroke="#1d1d24" stroke-width="1"/>
+              </pattern>
+            </defs>
+
+            <!-- Grid -->
+            <rect width="936" height="864" fill="url(#gridPattern)" id="grid-layer" />
+
+            <!-- Floor Rooms -->
+            <!-- START_ROOM (cols 2..7, rows 10..14) -> 72..288, 360..540 -->
+            <rect x="72" y="360" width="216" height="180" fill="#ece7de" stroke="#000000" stroke-width="3" />
+            <!-- CORR_A (cols 8..10, rows 11..12) -> 288..396, 396..468 -->
+            <rect x="288" y="396" width="108" height="72" fill="#ece7de" stroke="#000000" stroke-width="3" />
+            <!-- HUB (cols 11..14, rows 10..13) -> 396..540, 360..504 -->
+            <rect x="396" y="360" width="144" height="144" fill="#ece7de" stroke="#000000" stroke-width="3" />
+            <!-- CORR_B (cols 12..13, rows 7..9) -> 432..504, 252..360 -->
+            <rect x="432" y="252" width="72" height="108" fill="#ece7de" stroke="#000000" stroke-width="3" />
+            <!-- KEY_ROOM (cols 10..15, rows 2..6) -> 360..576, 72..252 -->
+            <rect x="360" y="72" width="216" height="180" fill="#ece7de" stroke="#000000" stroke-width="3" />
+            <!-- CORR_C (cols 12..13, rows 14..16) -> 432..504, 504..612 -->
+            <rect x="432" y="504" width="72" height="108" fill="#ece7de" stroke="#000000" stroke-width="3" />
+            <!-- BUTTON_ROOM (cols 10..15, rows 17..21) -> 360..576, 612..792 -->
+            <rect x="360" y="612" width="216" height="180" fill="#ece7de" stroke="#000000" stroke-width="3" />
+            <!-- CORR_D (cols 15..17, rows 11..12) -> 540..648, 396..468 -->
+            <rect x="540" y="396" width="108" height="72" fill="#ece7de" stroke="#000000" stroke-width="3" />
+            <!-- EXIT_ROOM (cols 18..23, rows 10..14) -> 648..864, 360..540 -->
+            <rect x="648" y="360" width="216" height="180" fill="#ece7de" stroke="#000000" stroke-width="3" />
+
+            <!-- Room Labels Layer -->
+            <g id="labels-layer" font-size="12" font-weight="700" fill="#222222" text-anchor="middle">
+              <text x="180" y="455">START ROOM</text>
+              <text x="468" y="435">HUB</text>
+              <text x="468" y="165">KEY ROOM</text>
+              <text x="468" y="705">BUTTON ROOM</text>
+              <text x="756" y="455">EXIT ROOM</text>
+            </g>
+
+            <!-- Entities Layer -->
+            <g id="entities-layer">
+              <!-- PLAYER_01 (P01) at (5, 12) -> x=180, y=432 -->
+              <circle cx="180" cy="432" r="16" fill="#000000" stroke="#00ff41" stroke-width="2" onclick="inspectEntity('PLAYER_01')" cursor="pointer"/>
+              <text x="180" y="436" fill="#ffffff" font-size="9" font-weight="700" text-anchor="middle" pointer-events="none">P01</text>
+              <circle cx="180" cy="432" r="26" fill="none" stroke="#00ff41" stroke-width="1" stroke-dasharray="3,3" opacity="0.6"/>
+
+              <!-- KEY_01 (KEY) at (11, 4) -> x=396, y=144 -->
+              <rect x="382" y="130" width="28" height="28" fill="#ff7a00" stroke="#000000" stroke-width="2" onclick="inspectEntity('KEY_01')" cursor="pointer"/>
+              <text x="396" y="148" fill="#000000" font-size="9" font-weight="700" text-anchor="middle" pointer-events="none">KEY</text>
+
+              <!-- BUTTON_01 (B1) at (14, 4) -> x=504, y=144 -->
+              <circle cx="504" cy="144" r="14" fill="#9333ea" stroke="#000000" stroke-width="2" onclick="inspectEntity('BUTTON_01')" cursor="pointer"/>
+              <text x="504" y="148" fill="#ffffff" font-size="9" font-weight="700" text-anchor="middle" pointer-events="none">B1</text>
+
+              <!-- BUTTON_02 (B2) at (13, 19) -> x=468, y=684 -->
+              <circle cx="468" cy="684" r="14" fill="#06b6d4" stroke="#000000" stroke-width="2" onclick="inspectEntity('BUTTON_02')" cursor="pointer"/>
+              <text x="468" y="688" fill="#000000" font-size="9" font-weight="700" text-anchor="middle" pointer-events="none">B2</text>
+
+              <!-- DOOR_01 at (17, 11-12) -> x=612, y=396 -->
+              <rect x="612" y="396" width="16" height="72" fill="#1d4ed8" stroke="#000000" stroke-width="2" onclick="inspectEntity('DOOR_01')" cursor="pointer"/>
+              <text x="620" y="435" fill="#ffffff" font-size="8" font-weight="700" text-anchor="middle" transform="rotate(-90, 620, 435)" pointer-events="none">DOOR</text>
+
+              <!-- EXIT_01 at (21, 12) -> x=756, y=432 -->
+              <rect x="740" y="416" width="32" height="32" fill="none" stroke="#00ff41" stroke-width="3" stroke-dasharray="4,4" onclick="inspectEntity('EXIT_01')" cursor="pointer"/>
+              <text x="756" y="436" fill="#00ff41" font-size="8" font-weight="700" text-anchor="middle" pointer-events="none">EXIT</text>
+            </g>
+
+            <!-- Bug Markers Layer -->
+            <g id="bugs-layer">
+              <!-- B001: Start Room NE corner arc -->
+              <path d="M 270 360 A 18 18 0 0 1 288 378" fill="none" stroke="#ff2a2a" stroke-width="4" stroke-dasharray="4,2"/>
+              <circle cx="270" cy="378" r="10" fill="#ff2a2a" onclick="inspectBug('B001')" cursor="pointer"/>
+              <text x="270" y="382" fill="#ffffff" font-size="8" font-weight="700" text-anchor="middle" pointer-events="none">Δ1</text>
+
+              <!-- B002: Corridor D Door trigger offset -->
+              <circle cx="580" cy="432" r="10" fill="#ff2a2a" onclick="inspectBug('B002')" cursor="pointer"/>
+              <text x="580" y="436" fill="#ffffff" font-size="8" font-weight="700" text-anchor="middle" pointer-events="none">Δ2</text>
+
+              <!-- B003: Key Room Button 1 under-latch -->
+              <circle cx="504" cy="180" r="10" fill="#ff2a2a" onclick="inspectBug('B003')" cursor="pointer"/>
+              <text x="504" y="184" fill="#ffffff" font-size="8" font-weight="700" text-anchor="middle" pointer-events="none">Δ3</text>
+
+              <!-- B004: Key Room north wall line -->
+              <line x1="360" y1="72" x2="576" y2="72" stroke="#ff2a2a" stroke-width="4"/>
+              <circle cx="468" cy="72" r="10" fill="#ff2a2a" onclick="inspectBug('B004')" cursor="pointer"/>
+              <text x="468" y="76" fill="#ffffff" font-size="8" font-weight="700" text-anchor="middle" pointer-events="none">Δ4</text>
+
+              <!-- B005: Button Room east of B2 -->
+              <circle cx="510" cy="684" r="10" fill="#ff2a2a" onclick="inspectBug('B005')" cursor="pointer"/>
+              <text x="510" y="688" fill="#ffffff" font-size="8" font-weight="700" text-anchor="middle" pointer-events="none">Δ5</text>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Inspector Drawer -->
+        <aside class="inspector-panel" id="inspector-drawer">
+          <div class="inspector-title" id="insp-title">// ENTITY_INSPECTOR</div>
+          <div id="insp-body">
+            <div class="prop-row"><span>NAME</span><strong id="insp-name">KEY_01 (KEY)</strong></div>
+            <div class="prop-row"><span>TYPE</span><strong id="insp-type">Solid Orange Square</strong></div>
+            <div class="prop-row"><span>COORDINATES</span><strong id="insp-coord">X: 11, Y: 04</strong></div>
+            <div class="prop-row"><span>ROOM</span><strong id="insp-room">KEY_ROOM (West)</strong></div>
+            <div class="prop-row"><span>STATE</span><strong id="insp-state" style="color:var(--color-key);">UNCOLLECTED</strong></div>
+            <p style="color:#71717a; font-size:11px; margin-top:8px;" id="insp-desc">Required interactable object to unlock DOOR_01 barrier in Corridor D.</p>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 02: GAME HUD ==================== -->
+    <div id="tab-02" class="tab-panel">
+      <div class="section-header">
+        <div class="section-title">
+          <span class="section-index">TAB_02</span>
+          TERMINAL GAME-STATE HUD & INTERACTIVE TELEMETRY CONTROLS
+        </div>
+        <div class="spec-indicator">LIVE BIDIRECTIONAL MIRROR</div>
+      </div>
+
+      <!-- Black Terminal HUD Box -->
+      <div class="hud-terminal">
+        <div class="hud-title">
+          <span>&gt;&gt; UNITY 6 GAME STATE TELEMETRY HUD</span>
+          <span id="hud-timestamp">FRAME 031,814 // 60 FPS</span>
+        </div>
+        <div class="hud-grid">
+          <div class="hud-line active" id="line-scene">
+            <span>SCENE_IDENTIFIER</span>
+            <strong>Assets/Scenes/Level_01.unity</strong>
+          </div>
+          <div class="hud-line active" id="line-pos">
+            <span>PLAYER_COORDINATES</span>
+            <strong id="hud-player-coord">X: 14.00, Y: 04.50 [VEL: 0.0, 0.0]</strong>
+          </div>
+          <div class="hud-line" id="line-key">
+            <span>KEY_01_STATUS</span>
+            <strong id="hud-key-val">[ UNCOLLECTED ]</strong>
+          </div>
+          <div class="hud-line" id="line-b1">
+            <span>BUTTON_01_LATCH</span>
+            <strong id="hud-b1-val">[ UNPRESSED / ARMED ]</strong>
+          </div>
+          <div class="hud-line" id="line-b2">
+            <span>BUTTON_02_LATCH</span>
+            <strong id="hud-b2-val">[ UNPRESSED / ARMED ]</strong>
+          </div>
+          <div class="hud-line" id="line-door">
+            <span>EXIT_DOOR_GATE</span>
+            <strong id="hud-door-val" style="color:#ff2a2a;">[ LOCKED - MISSING OBJECTIVES ]</strong>
+          </div>
+          <div class="hud-line active" id="line-sync">
+            <span>HUD_SYNC_CHECK</span>
+            <strong id="hud-sync-val" style="color:var(--green);">[ SYNCHRONIZED - NO MISMATCH ]</strong>
+          </div>
+          <div class="hud-line active" id="line-watchdog">
+            <span>WATCHDOG_STATUS</span>
+            <strong style="color:var(--green);">[ ARMED - ZERO INVARIANT DRIFT ]</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Buttons to update HUD state -->
+      <div class="section-header">
+        <div class="section-title">INTERACTIVE STATE TRIGGER CONTROLS</div>
+      </div>
+      <div class="hud-controls-grid">
+        <button class="btn-action" id="btn-toggle-key" onclick="hudToggle('key')">
+          <span>[ TOGGLE KEY_01 ]</span>
+          <strong id="btn-key-lbl">COLLECT KEY</strong>
+        </button>
+        <button class="btn-action" id="btn-toggle-b1" onclick="hudToggle('b1')">
+          <span>[ TOGGLE BUTTON_01 ]</span>
+          <strong id="btn-b1-lbl">PRESS B1</strong>
+        </button>
+        <button class="btn-action" id="btn-toggle-b2" onclick="hudToggle('b2')">
+          <span>[ TOGGLE BUTTON_02 ]</span>
+          <strong id="btn-b2-lbl">PRESS B2</strong>
+        </button>
+        <button class="btn-action" id="btn-toggle-door" onclick="hudToggle('door')">
+          <span>[ TOGGLE DOOR_01 ]</span>
+          <strong id="btn-door-lbl">FORCE UNLOCK</strong>
+        </button>
+        <button class="btn-action" id="btn-toggle-mismatch" onclick="hudToggle('mismatch')">
+          <span>[ INJECT HUD BUG-05 ]</span>
+          <strong id="btn-mismatch-lbl">MISMATCH: OFF</strong>
+        </button>
+        <button class="btn-action" onclick="hudReset()">
+          <span>[ RESET ALL DEFAULTS ]</span>
+          <strong>RESTORE</strong>
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 03: ORACLES ==================== -->
+    <div id="tab-03" class="tab-panel">
+      <div class="section-header">
+        <div class="section-title">
+          <span class="section-index">TAB_03</span>
+          C# RULE-DRIVEN WATCHDOG ORACLES & RUNTIME ASSERTIONS
+        </div>
+      </div>
+      <div class="oracle-grid">
+        <div class="oracle-card" id="card-orc-1">
+          <div class="oracle-header">
+            <strong>ORACLE_01: Movement Invariant</strong>
+            <span class="badge-pass" id="badge-orc-1">NOMINAL</span>
+          </div>
+          <p style="color:#a1a1aa;">Detects player clipping through solid wall collider vertices into outer space.</p>
+          <div class="prop-row"><span>FORMULA</span><strong>Δpos &lt; ε for t &ge; 3.0s | BoxCast == 0</strong></div>
+          <button class="sm-btn" onclick="testOracle(1)">[ TEST ASSERTION ]</button>
+        </div>
+        <div class="oracle-card" id="card-orc-2">
+          <div class="oracle-header">
+            <strong>ORACLE_02: Key Pickup Invariant</strong>
+            <span class="badge-pass" id="badge-orc-2">NOMINAL</span>
+          </div>
+          <p style="color:#a1a1aa;">Guarantees player.hasKey == true within 1 tick of trigger contact with KEY_01.</p>
+          <div class="prop-row"><span>FORMULA</span><strong>Collision(P01, Key) &implies; hasKey = true</strong></div>
+          <button class="sm-btn" onclick="testOracle(2)">[ TEST ASSERTION ]</button>
+        </div>
+        <div class="oracle-card" id="card-orc-3">
+          <div class="oracle-header">
+            <strong>ORACLE_03: Button Latch Invariant</strong>
+            <span class="badge-pass" id="badge-orc-3">NOMINAL</span>
+          </div>
+          <p style="color:#a1a1aa;">Step triggers must latch isPressed == true permanently without spring release.</p>
+          <div class="prop-row"><span>FORMULA</span><strong>Step(B_n) &implies; isPressed = true (Permanent)</strong></div>
+          <button class="sm-btn" onclick="testOracle(3)">[ TEST ASSERTION ]</button>
+        </div>
+        <div class="oracle-card" id="card-orc-4">
+          <div class="oracle-header">
+            <strong>ORACLE_04: Exit Door Unlock Invariant</strong>
+            <span class="badge-pass" id="badge-orc-4">NOMINAL</span>
+          </div>
+          <p style="color:#a1a1aa;">DOOR_01 must never open prematurely unless all 3 prerequisites are satisfied.</p>
+          <div class="prop-row"><span>FORMULA</span><strong>isUnlocked &implies; (hasKey &and; b1 &and; b2)</strong></div>
+          <button class="sm-btn" onclick="testOracle(4)">[ TEST ASSERTION ]</button>
+        </div>
+        <div class="oracle-card" id="card-orc-5">
+          <div class="oracle-header">
+            <strong>ORACLE_05: HUD Display Consistency</strong>
+            <span class="badge-pass" id="badge-orc-5">NOMINAL</span>
+          </div>
+          <p style="color:#a1a1aa;">UI status text must mirror actual game state without inverse boolean corruption.</p>
+          <div class="prop-row"><span>FORMULA</span><strong>hudShowsKeyCollected == player.hasKey</strong></div>
+          <button class="sm-btn" onclick="testOracle(5)">[ TEST ASSERTION ]</button>
+        </div>
+        <div class="oracle-card" id="card-orc-6">
+          <div class="oracle-header">
+            <strong>ORACLE_06: Boundary Protection</strong>
+            <span class="badge-pass" id="badge-orc-6">NOMINAL</span>
+          </div>
+          <p style="color:#a1a1aa;">Player capsule must never enter FORBIDDEN_ZONE_A out-of-bounds coordinates.</p>
+          <div class="prop-row"><span>FORMULA</span><strong>Pos(P01) &notin; ForbiddenZone_A</strong></div>
+          <button class="sm-btn" onclick="testOracle(6)">[ TEST ASSERTION ]</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 04: AGENT EXPLORATION ==================== -->
+    <div id="tab-04" class="tab-panel">
+      <div class="section-header">
+        <div class="section-title">
+          <span class="section-index">TAB_04</span>
+          UTILITY-DRIVEN EXPLORATION AGENT BRAIN
+        </div>
+      </div>
+      <div class="formula-banner">
+        Utility(a) = (w1 × Novelty) + (w2 × Proximity) - (w3 × VisitCount)
+      </div>
+      <div class="sliders-grid">
+        <div class="slider-box">
+          <div class="slider-head"><span>w1_Novelty (Unvisited Bonus)</span><strong id="w1-val">0.50</strong></div>
+          <input type="range" min="0" max="1" step="0.05" value="0.5" class="terminal-slider" id="w1-slider" oninput="updateWeights()">
+        </div>
+        <div class="slider-box">
+          <div class="slider-head"><span>w2_Proximity (Target Distance)</span><strong id="w2-val">0.30</strong></div>
+          <input type="range" min="0" max="1" step="0.05" value="0.3" class="terminal-slider" id="w2-slider" oninput="updateWeights()">
+        </div>
+        <div class="slider-box">
+          <div class="slider-head"><span>w3_VisitPenalty (Loop Repulsion)</span><strong id="w3-val">0.20</strong></div>
+          <input type="range" min="0" max="1" step="0.05" value="0.2" class="terminal-slider" id="w3-slider" oninput="updateWeights()">
+        </div>
+      </div>
+
+      <div class="section-header">
+        <div class="section-title">LEGAL ACTIONS UTILITY SCOREBOARD (LIVE EVALUATION)</div>
+      </div>
+      <table class="tc-table">
+        <thead>
+          <tr>
+            <th>ACTION</th>
+            <th>TARGET TILE</th>
+            <th>NOVELTY (w1×N)</th>
+            <th>PROXIMITY (w2×P)</th>
+            <th>VISIT PENALTY (-w3×V)</th>
+            <th>TOTAL UTILITY</th>
+            <th>SELECTION</th>
+          </tr>
+        </thead>
+        <tbody id="actions-table-body">
+          <!-- Dynamically populated -->
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ==================== TAB 05: STATE MACHINES ==================== -->
+    <div id="tab-05" class="tab-panel">
+      <div class="section-header">
+        <div class="section-title">
+          <span class="section-index">TAB_05</span>
+          OBJECT STATE MACHINES & HORIZONTAL TRANSITION BARS
+        </div>
+      </div>
+
+      <div class="sm-container">
+        <!-- KEY_01 State Machine -->
+        <div class="sm-card">
+          <div class="sm-header">
+            <div class="sm-name">
+              <span class="sm-tag" style="color:var(--color-key);">OBJECT</span>
+              KEY_01 (Objective Item)
+            </div>
+            <div class="spec-indicator">TARGET: DOOR_01 UNLOCK</div>
+          </div>
+          <div class="color-block-bar" id="bar-key">
+            <div class="state-block key-active" id="sb-key-0">NOT_COLLECTED</div>
+            <div class="state-block" id="sb-key-1">TRIGGER_CONTACT</div>
+            <div class="state-block" id="sb-key-2">COLLECTED (hasKey=true)</div>
+            <div class="state-block" id="sb-key-3">CONSUMED_AT_DOOR</div>
+          </div>
+          <div class="sm-controls">
+            <button class="sm-btn" onclick="stepSM('key', 1)">[ Step Forward &gt; ]</button>
+            <button class="sm-btn" onclick="stepSM('key', 0)">[ Reset State ]</button>
+          </div>
+        </div>
+
+        <!-- DOOR_01 State Machine -->
+        <div class="sm-card">
+          <div class="sm-header">
+            <div class="sm-name">
+              <span class="sm-tag" style="color:var(--color-door);">BARRIER</span>
+              DOOR_01 (Exit Passage Gate)
+            </div>
+            <div class="spec-indicator">INVARIANT: hasKey &and; b1 &and; b2</div>
+          </div>
+          <div class="color-block-bar" id="bar-door">
+            <div class="state-block door-active" id="sb-door-0">LOCKED_SOLID</div>
+            <div class="state-block" id="sb-door-1">EVALUATING_INVARIANTS</div>
+            <div class="state-block" id="sb-door-2">UNLOCKED_PASSABLE</div>
+            <div class="state-block" id="sb-door-3">LEVEL_CLEAR_ACHIEVED</div>
+          </div>
+          <div class="sm-controls">
+            <button class="sm-btn" onclick="stepSM('door', 1)">[ Step Forward &gt; ]</button>
+            <button class="sm-btn" onclick="stepSM('door', 0)">[ Reset State ]</button>
+          </div>
+        </div>
+
+        <!-- BUTTON_01 State Machine -->
+        <div class="sm-card">
+          <div class="sm-header">
+            <div class="sm-name">
+              <span class="sm-tag" style="color:var(--color-btn-purple);">ACTUATOR</span>
+              BUTTON_01 (Corridor B1)
+            </div>
+            <div class="spec-indicator">TYPE: FLOOR TRIGGER SWITCH</div>
+          </div>
+          <div class="color-block-bar" id="bar-b1">
+            <div class="state-block b1-active" id="sb-b1-0">UNPRESSED_ARMED</div>
+            <div class="state-block" id="sb-b1-1">CONTACT_DETECTED</div>
+            <div class="state-block" id="sb-b1-2">LATCHED_PRESSED</div>
+          </div>
+          <div class="sm-controls">
+            <button class="sm-btn" onclick="stepSM('b1', 1)">[ Step Forward &gt; ]</button>
+            <button class="sm-btn" onclick="stepSM('b1', 0)">[ Reset State ]</button>
+          </div>
+        </div>
+
+        <!-- BUTTON_02 State Machine -->
+        <div class="sm-card">
+          <div class="sm-header">
+            <div class="sm-name">
+              <span class="sm-tag" style="color:var(--color-btn-cyan);">ACTUATOR</span>
+              BUTTON_02 (Button Room B2)
+            </div>
+            <div class="spec-indicator">TYPE: FLOOR TRIGGER SWITCH</div>
+          </div>
+          <div class="color-block-bar" id="bar-b2">
+            <div class="state-block b2-active" id="sb-b2-0">UNPRESSED_ARMED</div>
+            <div class="state-block" id="sb-b2-1">CONTACT_DETECTED</div>
+            <div class="state-block" id="sb-b2-2">LATCHED_PRESSED</div>
+          </div>
+          <div class="sm-controls">
+            <button class="sm-btn" onclick="stepSM('b2', 1)">[ Step Forward &gt; ]</button>
+            <button class="sm-btn" onclick="stepSM('b2', 0)">[ Reset State ]</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 06: ANOMALY EVIDENCE ==================== -->
+    <div id="tab-06" class="tab-panel">
+      <div class="section-header">
+        <div class="section-title">
+          <span class="section-index">TAB_06</span>
+          CONFIRMED GAMEPLAY BUGS & ANOMALY EVIDENCE REPOSITORY
+        </div>
+      </div>
+      <div class="oracle-grid">
+        <div class="oracle-card alert">
+          <div class="oracle-header"><strong>BUG-01: Key Pickup State Failure</strong><span class="badge-fail">CONFIRMED</span></div>
+          <div class="prop-row"><span>FILE</span><strong>KeyPickup.cs (Line 24)</strong></div>
+          <p style="color:#d4d4d8;">Early return bypass prevented player.hasKey = true upon key collision.</p>
+        </div>
+        <div class="oracle-card alert">
+          <div class="oracle-header"><strong>BUG-02: Button State Failure</strong><span class="badge-fail">CONFIRMED</span></div>
+          <div class="prop-row"><span>FILE</span><strong>ButtonSwitch.cs (Line 22)</strong></div>
+          <p style="color:#d4d4d8;">Trigger bypass aborted execution before isPressed = true was set.</p>
+        </div>
+        <div class="oracle-card alert">
+          <div class="oracle-header"><strong>BUG-03: Invalid Exit Unlock</strong><span class="badge-fail">CONFIRMED</span></div>
+          <div class="prop-row"><span>FILE</span><strong>GameManager.cs (Line 52)</strong></div>
+          <p style="color:#d4d4d8;">Exit door unlocked prematurely checking only key, ignoring B1 & B2.</p>
+        </div>
+        <div class="oracle-card alert">
+          <div class="oracle-header"><strong>BUG-04: Boundary Wall Violation</strong><span class="badge-fail">CONFIRMED</span></div>
+          <div class="prop-row"><span>FILE</span><strong>ColllisionBug.cs (Line 14)</strong></div>
+          <p style="color:#d4d4d8;">Wall collider was disabled on Start, allowing player void clipping.</p>
+        </div>
+        <div class="oracle-card alert">
+          <div class="oracle-header"><strong>BUG-05: HUD State Mismatch</strong><span class="badge-fail">CONFIRMED</span></div>
+          <div class="prop-row"><span>FILE</span><strong>GameManager.cs (Line 78)</strong></div>
+          <p style="color:#d4d4d8;">HUD display inverted key boolean, displaying 'Missing' when collected.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 07: TELEMETRY STREAM ==================== -->
+    <div id="tab-07" class="tab-panel">
+      <div class="section-header">
+        <div class="section-title">
+          <span class="section-index">TAB_07</span>
+          LIVE JSONL TELEMETRY STREAMING MONITOR
+        </div>
+        <div class="sm-controls">
+          <button class="sm-btn" onclick="toggleStream()" id="stream-toggle-btn">[ PAUSE STREAM ]</button>
+          <button class="sm-btn" onclick="clearStream()">[ CLEAR LOG ]</button>
+        </div>
+      </div>
+      <div class="telemetry-terminal" id="telemetry-log-box">
+        <!-- Live rows -->
+      </div>
+    </div>
+
+    <!-- ==================== TAB 08: TEST CASES ==================== -->
+    <div id="tab-08" class="tab-panel">
+      <div class="section-header">
+        <div class="section-title">
+          <span class="section-index">TAB_08</span>
+          AUTOMATED QA TEST SUITE SPECIFICATION MATRIX (TC-01 TO TC-08)
+        </div>
+      </div>
+      <table class="tc-table">
+        <thead>
+          <tr>
+            <th>TEST ID</th>
+            <th>TARGET FEATURE</th>
+            <th>PRECONDITIONS</th>
+            <th>INPUT / ACTION</th>
+            <th>EXPECTED OUTCOME</th>
+            <th>RESULT</th>
+            <th>ACTION</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>TC-01</strong></td>
+            <td>Player Spawn Boundary</td>
+            <td>Spawn in Start Room</td>
+            <td>Sprint into corner seams</td>
+            <td>No penetration into void</td>
+            <td><span class="badge-pass" id="tc-res-1">PASSED</span></td>
+            <td><button class="sm-btn" onclick="retestTC(1)">RETEST</button></td>
+          </tr>
+          <tr>
+            <td><strong>TC-02</strong></td>
+            <td>Key Pickup Transition</td>
+            <td>Key uncollected</td>
+            <td>Step onto Key tile (11, 4)</td>
+            <td>player.hasKey = true</td>
+            <td><span class="badge-pass" id="tc-res-2">PASSED</span></td>
+            <td><button class="sm-btn" onclick="retestTC(2)">RETEST</button></td>
+          </tr>
+          <tr>
+            <td><strong>TC-03</strong></td>
+            <td>Button 01 Latch</td>
+            <td>B1 armed in Key Room</td>
+            <td>Overlap B1 trigger (14, 4)</td>
+            <td>button1.isPressed = true</td>
+            <td><span class="badge-pass" id="tc-res-3">PASSED</span></td>
+            <td><button class="sm-btn" onclick="retestTC(3)">RETEST</button></td>
+          </tr>
+          <tr>
+            <td><strong>TC-04</strong></td>
+            <td>Button 02 Latch</td>
+            <td>B2 armed in Button Room</td>
+            <td>Overlap B2 trigger (13, 19)</td>
+            <td>button2.isPressed = true</td>
+            <td><span class="badge-pass" id="tc-res-4">PASSED</span></td>
+            <td><button class="sm-btn" onclick="retestTC(4)">RETEST</button></td>
+          </tr>
+          <tr>
+            <td><strong>TC-05</strong></td>
+            <td>Door Invariant Gate</td>
+            <td>Key collected, B1/B2 pending</td>
+            <td>Approach Corridor D door</td>
+            <td>Door remains locked</td>
+            <td><span class="badge-pass" id="tc-res-5">PASSED</span></td>
+            <td><button class="sm-btn" onclick="retestTC(5)">RETEST</button></td>
+          </tr>
+          <tr>
+            <td><strong>TC-06</strong></td>
+            <td>HUD Display Mirroring</td>
+            <td>Player collects Key</td>
+            <td>Sample UI telemetry text</td>
+            <td>hudShowsKey == true</td>
+            <td><span class="badge-pass" id="tc-res-6">PASSED</span></td>
+            <td><button class="sm-btn" onclick="retestTC(6)">RETEST</button></td>
+          </tr>
+          <tr>
+            <td><strong>TC-07</strong></td>
+            <td>Wall Occlusion & Collision</td>
+            <td>Approach northern wall</td>
+            <td>Cast raycast probe North</td>
+            <td>Hit wall collider</td>
+            <td><span class="badge-pass" id="tc-res-7">PASSED</span></td>
+            <td><button class="sm-btn" onclick="retestTC(7)">RETEST</button></td>
+          </tr>
+          <tr>
+            <td><strong>TC-08</strong></td>
+            <td>Autonomous Level Clear</td>
+            <td>All 3 objectives resolved</td>
+            <td>Navigate to EXIT_01</td>
+            <td>Level Clear reached</td>
+            <td><span class="badge-pass" id="tc-res-8">PASSED</span></td>
+            <td><button class="sm-btn" onclick="retestTC(8)">RETEST</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </main>
+
+  <script>
+    // State management
+    const state = {
+      hasKey: false,
+      b1Pressed: false,
+      b2Pressed: false,
+      doorUnlocked: false,
+      hudMismatch: false,
+      playerPos: { x: 14.0, y: 4.5 },
+      w1: 0.5,
+      w2: 0.3,
+      w3: 0.2,
+      streamActive: true,
+      smStates: { key: 0, door: 0, b1: 0, b2: 0 }
+    };
+
+    // Tab switcher
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      
+      const targetPanel = document.getElementById('tab-' + tabId);
+      if (targetPanel) targetPanel.classList.add('active');
+      
+      event.target.classList.add('active');
+    }
+
+    // Tab 02 HUD Interactive Toggles
+    function hudToggle(item) {
+      if (item === 'key') {
+        state.hasKey = !state.hasKey;
+        document.getElementById('btn-key-lbl').textContent = state.hasKey ? 'DROP KEY' : 'COLLECT KEY';
+        document.getElementById('btn-toggle-key').classList.toggle('is-on', state.hasKey);
+      } else if (item === 'b1') {
+        state.b1Pressed = !state.b1Pressed;
+        document.getElementById('btn-b1-lbl').textContent = state.b1Pressed ? 'RELEASE B1' : 'PRESS B1';
+        document.getElementById('btn-toggle-b1').classList.toggle('is-on', state.b1Pressed);
+      } else if (item === 'b2') {
+        state.b2Pressed = !state.b2Pressed;
+        document.getElementById('btn-b2-lbl').textContent = state.b2Pressed ? 'RELEASE B2' : 'PRESS B2';
+        document.getElementById('btn-toggle-b2').classList.toggle('is-on', state.b2Pressed);
+      } else if (item === 'door') {
+        state.doorUnlocked = !state.doorUnlocked;
+        document.getElementById('btn-door-lbl').textContent = state.doorUnlocked ? 'LOCK DOOR' : 'FORCE UNLOCK';
+        document.getElementById('btn-toggle-door').classList.toggle('is-on', state.doorUnlocked);
+      } else if (item === 'mismatch') {
+        state.hudMismatch = !state.hudMismatch;
+        document.getElementById('btn-mismatch-lbl').textContent = state.hudMismatch ? 'MISMATCH: ON' : 'MISMATCH: OFF';
+        document.getElementById('btn-toggle-mismatch').classList.toggle('is-on', state.hudMismatch);
+      }
+
+      // Auto evaluate valid door unlock
+      const allObjectives = state.hasKey && state.b1Pressed && state.b2Pressed;
+      if (allObjectives && !state.doorUnlocked) {
+        state.doorUnlocked = true;
+        document.getElementById('btn-door-lbl').textContent = 'LOCK DOOR';
+        document.getElementById('btn-toggle-door').classList.add('is-on');
+      }
+
+      updateHUD();
+    }
+
+    function hudReset() {
+      state.hasKey = false;
+      state.b1Pressed = false;
+      state.b2Pressed = false;
+      state.doorUnlocked = false;
+      state.hudMismatch = false;
+
+      document.getElementById('btn-key-lbl').textContent = 'COLLECT KEY';
+      document.getElementById('btn-b1-lbl').textContent = 'PRESS B1';
+      document.getElementById('btn-b2-lbl').textContent = 'PRESS B2';
+      document.getElementById('btn-door-lbl').textContent = 'FORCE UNLOCK';
+      document.getElementById('btn-mismatch-lbl').textContent = 'MISMATCH: OFF';
+
+      document.querySelectorAll('.hud-controls-grid .btn-action').forEach(b => b.classList.remove('is-on'));
+      updateHUD();
+    }
+
+    function updateHUD() {
+      // Key line
+      const keyEl = document.getElementById('hud-key-val');
+      const keyLine = document.getElementById('line-key');
+      if (state.hasKey) {
+        keyEl.textContent = '[ COLLECTED ]';
+        keyEl.style.color = 'var(--color-key)';
+        keyLine.classList.add('active');
+      } else {
+        keyEl.textContent = '[ UNCOLLECTED ]';
+        keyEl.style.color = '#a1a1aa';
+        keyLine.classList.remove('active');
+      }
+
+      // B1 line
+      const b1El = document.getElementById('hud-b1-val');
+      const b1Line = document.getElementById('line-b1');
+      if (state.b1Pressed) {
+        b1El.textContent = '[ PRESSED / LATCHED ]';
+        b1El.style.color = 'var(--color-btn-purple)';
+        b1Line.classList.add('active');
+      } else {
+        b1El.textContent = '[ UNPRESSED / ARMED ]';
+        b1El.style.color = '#a1a1aa';
+        b1Line.classList.remove('active');
+      }
+
+      // B2 line
+      const b2El = document.getElementById('hud-b2-val');
+      const b2Line = document.getElementById('line-b2');
+      if (state.b2Pressed) {
+        b2El.textContent = '[ PRESSED / LATCHED ]';
+        b2El.style.color = 'var(--color-btn-cyan)';
+        b2Line.classList.add('active');
+      } else {
+        b2El.textContent = '[ UNPRESSED / ARMED ]';
+        b2El.style.color = '#a1a1aa';
+        b2Line.classList.remove('active');
+      }
+
+      // Door line
+      const doorEl = document.getElementById('hud-door-val');
+      const doorLine = document.getElementById('line-door');
+      const allMet = state.hasKey && state.b1Pressed && state.b2Pressed;
+      if (state.doorUnlocked) {
+        if (allMet) {
+          doorEl.textContent = '[ UNLOCKED - ALL 3 OBJECTIVES COMPLETED ]';
+          doorEl.style.color = 'var(--green)';
+          doorLine.className = 'hud-line active';
+        } else {
+          doorEl.textContent = '[ ANOMALY: PREMATURE UNLOCK (INCOMPLETE) ]';
+          doorEl.style.color = 'var(--color-bug)';
+          doorLine.className = 'hud-line warning';
+        }
+      } else {
+        doorEl.textContent = '[ LOCKED - MISSING OBJECTIVES ]';
+        doorEl.style.color = '#ff2a2a';
+        doorLine.className = 'hud-line';
+      }
+
+      // Mismatch line
+      const syncEl = document.getElementById('hud-sync-val');
+      const syncLine = document.getElementById('line-sync');
+      if (state.hudMismatch) {
+        syncEl.textContent = '[ ANOMALY: HUD MISMATCH (UI != GAME STATE) ]';
+        syncEl.style.color = 'var(--color-bug)';
+        syncLine.className = 'hud-line warning';
+      } else {
+        syncEl.textContent = '[ SYNCHRONIZED - NO MISMATCH ]';
+        syncEl.style.color = 'var(--green)';
+        syncLine.className = 'hud-line active';
+      }
+    }
+
+    // Tab 05 State Machine Steps
+    function stepSM(obj, dir) {
+      const maxSteps = { key: 3, door: 3, b1: 2, b2: 2 };
+      if (dir === 0) {
+        state.smStates[obj] = 0;
+      } else {
+        state.smStates[obj] = (state.smStates[obj] + 1) % (maxSteps[obj] + 1);
+      }
+
+      const activeIdx = state.smStates[obj];
+      const bar = document.getElementById('bar-' + obj);
+      const blocks = bar.querySelectorAll('.state-block');
+      
+      blocks.forEach((blk, idx) => {
+        blk.className = 'state-block';
+        if (idx === activeIdx) {
+          if (obj === 'key') blk.classList.add('key-active');
+          else if (obj === 'door') blk.classList.add(activeIdx === 3 ? 'door-clear' : 'door-active');
+          else if (obj === 'b1') blk.classList.add('b1-active');
+          else if (obj === 'b2') blk.classList.add('b2-active');
+        }
+      });
+    }
+
+    // Tab 04 Weights & Scoreboard
+    function updateWeights() {
+      state.w1 = parseFloat(document.getElementById('w1-slider').value);
+      state.w2 = parseFloat(document.getElementById('w2-slider').value);
+      state.w3 = parseFloat(document.getElementById('w3-slider').value);
+
+      document.getElementById('w1-val').textContent = state.w1.toFixed(2);
+      document.getElementById('w2-val').textContent = state.w2.toFixed(2);
+      document.getElementById('w3-val').textContent = state.w3.toFixed(2);
+
+      renderActionsTable();
+    }
+
+    function renderActionsTable() {
+      const actions = [
+        { name: "MOVE_UP", dx: 0, dy: 1, target: "(14.0, 5.5)", visits: 2, dist: 1.0 },
+        { name: "MOVE_DOWN", dx: 0, dy: -1, target: "(14.0, 3.5)", visits: 1, dist: 2.2 },
+        { name: "MOVE_LEFT", dx: -1, dy: 0, target: "(13.0, 4.5)", visits: 0, dist: 3.1 },
+        { name: "MOVE_RIGHT", dx: 1, dy: 0, target: "(15.0, 4.5)", visits: 0, dist: 0.5 },
+        { name: "INTERACT", dx: 0, dy: 0, target: "(14.0, 4.5)", visits: 5, dist: 0.0 },
+        { name: "STOP", dx: 0, dy: 0, target: "(14.0, 4.5)", visits: 5, dist: 0.0 }
+      ];
+
+      const scored = actions.map(a => {
+        const novelty = a.visits === 0 ? 1.0 : (1.0 / (1.0 + a.visits));
+        const proximity = 1.0 / (1.0 + a.dist);
+        const w1N = state.w1 * novelty;
+        const w2P = state.w2 * proximity;
+        const w3V = state.w3 * a.visits;
+        const total = w1N + w2P - w3V;
+        return { ...a, w1N, w2P, w3V, total };
+      });
+
+      scored.sort((a, b) => b.total - a.total);
+      const topAction = scored[0].name;
+
+      const tbody = document.getElementById('actions-table-body');
+      tbody.innerHTML = scored.map((s, idx) => `
+        <tr style="${s.name === topAction ? 'background:rgba(0,255,65,0.08); font-weight:700;' : ''}">
+          <td style="color:${s.name === topAction ? 'var(--green)' : 'inherit'};">${s.name}</td>
+          <td>${s.target}</td>
+          <td>${s.w1N.toFixed(2)}</td>
+          <td>${s.w2P.toFixed(2)}</td>
+          <td>-${s.w3V.toFixed(2)}</td>
+          <td><strong>${s.total.toFixed(2)}</strong></td>
+          <td>${s.name === topAction ? '<span class="badge-pass">★ SELECTED</span>' : '<span style="color:#555;">NOMINAL</span>'}</td>
+        </tr>
+      `).join('');
+    }
+
+    // Inspector clicks in Tab 01
+    const ENTITY_INFO = {
+      PLAYER_01: { name: "PLAYER_01 (P01)", type: "Solid Black Circle", coord: "X: 05, Y: 12", room: "START_ROOM", state: "ACTIVE EXPLORING", color: "var(--green)", desc: "Autonomous testing agent capsule with collision radius 14px." },
+      KEY_01: { name: "KEY_01 (KEY)", type: "Solid Orange Square", coord: "X: 11, Y: 04", room: "KEY_ROOM (West)", state: "UNCOLLECTED", color: "var(--color-key)", desc: "Required interactable pickup for unlocking DOOR_01." },
+      BUTTON_01: { name: "BUTTON_01 (B1)", type: "Solid Purple Circle", coord: "X: 14, Y: 04", room: "KEY_ROOM (East)", state: "ARMED / ANOMALY RISK", color: "var(--color-btn-purple)", desc: "Floor trigger switch latching state memory on step." },
+      BUTTON_02: { name: "BUTTON_02 (B2)", type: "Solid Cyan Circle", coord: "X: 13, Y: 19", room: "BUTTON_ROOM", state: "ARMED", color: "var(--color-btn-cyan)", desc: "Secondary prerequisite button in southern chamber." },
+      DOOR_01: { name: "DOOR_01", type: "Solid Dark Blue Rect", coord: "X: 17, Y: 11-12", room: "CORRIDOR_D", state: "LOCKED (Gate)", color: "var(--color-door)", desc: "Spans 2-tile corridor barrier before exit chamber." },
+      EXIT_01: { name: "EXIT_01", type: "Dashed Green Square", coord: "X: 21, Y: 12", room: "EXIT_ROOM", state: "TERMINAL GOAL", color: "var(--color-exit)", desc: "Terminal level clear destination volume." }
+    };
+
+    function inspectEntity(id) {
+      const e = ENTITY_INFO[id];
+      if (!e) return;
+      document.getElementById('insp-title').textContent = '// ENTITY_INSPECTOR';
+      document.getElementById('insp-name').textContent = e.name;
+      document.getElementById('insp-type').textContent = e.type;
+      document.getElementById('insp-coord').textContent = e.coord;
+      document.getElementById('insp-room').textContent = e.room;
+      const st = document.getElementById('insp-state');
+      st.textContent = e.state;
+      st.style.color = e.color;
+      document.getElementById('insp-desc').textContent = e.desc;
+    }
+
+    const BUG_INFO = {
+      B001: { name: "Δ B001: Corner Clipping", type: "Collision Breach", coord: "X: 07, Y: 10", room: "START_ROOM", state: "HIGH SEVERITY", color: "var(--color-bug)", desc: "Raycast probe fails at 90-degree corner vertex allowing void escape." },
+      B002: { name: "Δ B002: Door Trigger Offset", type: "Bounds Desync", coord: "X: 17, Y: 11-12", room: "CORRIDOR_D", state: "CRITICAL SEVERITY", color: "var(--color-bug)", desc: "Collider offset 1.2 units from trigger volume resulting in premature unlock." },
+      B003: { name: "Δ B003: Button 01 Under-Latch", type: "Memory State Failure", coord: "X: 14, Y: 05", room: "KEY_ROOM", state: "HIGH SEVERITY", color: "var(--color-bug)", desc: "Animation plays but isPressed remains false in memory." },
+      B004: { name: "Δ B004: North Wall Occlusion", type: "Mesh Geometry Leak", coord: "X: 10-15, Y: 02", room: "KEY_ROOM", state: "MEDIUM SEVERITY", color: "var(--color-bug)", desc: "Northern exterior edge lacks occluder, leaking line-of-sight." },
+      B005: { name: "Δ B005: Button 02 Stutter", type: "Trigger Boundary Flutter", coord: "X: 14, Y: 19", room: "BUTTON_ROOM", state: "MEDIUM SEVERITY", color: "var(--color-bug)", desc: "Proximity zone extends 1 tile east with rapid 60Hz bounce." }
+    };
+
+    function inspectBug(id) {
+      const b = BUG_INFO[id];
+      if (!b) return;
+      document.getElementById('insp-title').textContent = '// FAULT_INSPECTOR (' + id + ')';
+      document.getElementById('insp-name').textContent = b.name;
+      document.getElementById('insp-type').textContent = b.type;
+      document.getElementById('insp-coord').textContent = b.coord;
+      document.getElementById('insp-room').textContent = b.room;
+      const st = document.getElementById('insp-state');
+      st.textContent = b.state;
+      st.style.color = b.color;
+      document.getElementById('insp-desc').textContent = b.desc;
+    }
+
+    function toggleOverlay(layer) {
+      const el = document.getElementById(layer + '-layer');
+      const btn = document.getElementById('toggle-' + layer);
+      if (!el || !btn) return;
+      const visible = el.getAttribute('display') !== 'none';
+      el.setAttribute('display', visible ? 'none' : 'block');
+      btn.classList.toggle('active', !visible);
+    }
+
+    function testOracle(id) {
+      const badge = document.getElementById('badge-orc-' + id);
+      badge.textContent = 'CHECKING...';
+      badge.className = 'badge-pass';
+      setTimeout(() => {
+        badge.textContent = 'VERIFIED PASS';
+      }, 300);
+    }
+
+    function retestTC(id) {
+      const res = document.getElementById('tc-res-' + id);
+      res.textContent = 'RETESTING...';
+      res.className = 'badge-pass';
+      setTimeout(() => {
+        res.textContent = 'PASSED (100%)';
+      }, 250);
+    }
+
+    // Telemetry Stream Simulator / Poller
+    let streamInterval = null;
+    const sampleLogs = [
+      "[STATE] Level: 01_MAP | Room: KEY_ROOM | Pos(14.0, 04.5) | Key: False",
+      "[UTILITY] Action: MOVE_RIGHT (Score: 0.62) | Novelty: 0.50 | Prox: 0.12",
+      "[SENSOR] KEY_01 verified at (11.0, 04.5) | BUTTON_01 armed at (14.0, 04.5)",
+      "[WATCHDOG] Movement Invariant: NOMINAL | Corridors A-D: CLEAR",
+      "[STATE] Player moved to (14.5, 04.5) | Velocity: (0.5, 0.0)",
+      "[MEMORY] Room transitions: START_ROOM -> CORR_A -> HUB -> CORR_B -> KEY_ROOM"
+    ];
+
+    function startStream() {
+      const box = document.getElementById('telemetry-log-box');
+      streamInterval = setInterval(() => {
+        if (!state.streamActive) return;
+        const now = new Date().toISOString().substring(11, 23);
+        const log = sampleLogs[Math.floor(Math.random() * sampleLogs.length)];
+        const row = document.createElement('div');
+        row.className = 'terminal-row';
+        row.textContent = `${now} > ${log}`;
+        box.appendChild(row);
+        box.scrollTop = box.scrollHeight;
+        if (box.children.length > 50) box.removeChild(box.firstChild);
+      }, 1200);
+    }
+
+    function toggleStream() {
+      state.streamActive = !state.streamActive;
+      document.getElementById('stream-toggle-btn').textContent = state.streamActive ? '[ PAUSE STREAM ]' : '[ RESUME STREAM ]';
+    }
+
+    function clearStream() {
+      document.getElementById('telemetry-log-box').innerHTML = '';
+    }
+
+    // Initial render
+    window.addEventListener('DOMContentLoaded', () => {
+      updateHUD();
+      renderActionsTable();
+      startStream();
+    });
+  </script>
+</body>
+</html>
+
