@@ -29,6 +29,7 @@ const IS_LOCAL_HOST =
   window.location.hostname === "127.0.0.1" ||
   window.location.protocol === "file:";
 let isBridgeConnected = false;
+let hasLiveSessionStarted = false;
 
 const ANOMALY_MANIFEST = [
   { file: "ANOM-live-1-INVALID_EXIT_UNLOCK.json", id: "ANOM-live-1-INVALID_EXIT_UNLOCK" },
@@ -981,6 +982,7 @@ function initTopbarActions() {
       if (online) {
         consecutiveBridgeFailures = 0;
         isBridgeConnected = true;
+        hasLiveSessionStarted = true;
         updateBridgeStatusPill(true);
         btnBridge.classList.add("active");
         btnBridge.title = "Bridge online (localhost:5050)";
@@ -1032,6 +1034,7 @@ function initTopbarActions() {
   if (btnPlay) {
     btnPlay.addEventListener("click", async () => {
       isTelemetryPaused = false;
+      hasLiveSessionStarted = true;
       selectedDetectionId = null;
       currentActiveAnomaly = null;
       liveTrail = [];
@@ -1346,29 +1349,31 @@ async function pollLiveUpdates() {
 
   try {
     // 1. Poll Heatmap (evidence/heatmap_latest.json)
-    try {
-      const heatmapRes = await fetch(getHeatmapUrl(), { cache: "no-store" });
-      if (isTelemetryPaused) return;
-      if (heatmapRes.ok) {
-        const heatmapText = await heatmapRes.text();
+    if (hasLiveSessionStarted || isBridgeConnected) {
+      try {
+        const heatmapRes = await fetch(getHeatmapUrl(), { cache: "no-store" });
         if (isTelemetryPaused) return;
-        if (heatmapText && heatmapText !== lastHeatmapJson) {
-          const parsed = JSON.parse(heatmapText);
-          if (parsed && Array.isArray(parsed.cells)) {
-            lastHeatmapJson = heatmapText;
-            lastLiveHeatmapText = heatmapText;
-            heatmapData = parsed;
-            window.heatmapData = heatmapData;
-            drawHeatmap();
+        if (heatmapRes.ok) {
+          const heatmapText = await heatmapRes.text();
+          if (isTelemetryPaused) return;
+          if (heatmapText && heatmapText !== lastHeatmapJson) {
+            const parsed = JSON.parse(heatmapText);
+            if (parsed && Array.isArray(parsed.cells)) {
+              lastHeatmapJson = heatmapText;
+              lastLiveHeatmapText = heatmapText;
+              heatmapData = parsed;
+              window.heatmapData = heatmapData;
+              drawHeatmap();
+            }
           }
         }
+      } catch (err) {
+        // silent fetch error during write
       }
-    } catch (err) {
-      // silent fetch error during write
     }
 
     // 2. Poll Live Telemetry (bridge/game_state_log.jsonl)
-    if (IS_LOCAL_HOST || isBridgeConnected) {
+    if ((hasLiveSessionStarted || isBridgeConnected) && (IS_LOCAL_HOST || isBridgeConnected)) {
       try {
         const stateLogRes = await fetch(getBridgeFileUrl("game_state_log.jsonl"), { cache: "no-store" });
         if (isTelemetryPaused) return;
@@ -1452,7 +1457,7 @@ let isPollingLiveTelemetry = false;
 let liveTelemetryInterval = null;
 
 async function pollLiveTelemetry() {
-  if (isTelemetryPaused) return;
+  if (isTelemetryPaused || (!hasLiveSessionStarted && !isBridgeConnected)) return;
   if (isPollingLiveTelemetry) return;
   isPollingLiveTelemetry = true;
 
@@ -1588,9 +1593,23 @@ async function init() {
     drawHeatmap();
   };
 
-  heatmapData = await fetchJson(getHeatmapUrl());
-  if (heatmapData) {
-    lastHeatmapJson = JSON.stringify(heatmapData);
+  if (hasLiveSessionStarted || isBridgeConnected) {
+    heatmapData = await fetchJson(getHeatmapUrl());
+    if (heatmapData) {
+      lastHeatmapJson = JSON.stringify(heatmapData);
+    }
+  } else {
+    livePlayerPos = null;
+    liveTrail = [];
+    liveTrailSource = null;
+    lastHeatmapJson = "";
+    lastLiveHeatmapText = "";
+    lastLiveTelemetryText = "";
+    heatmapData = { cell_size: 0.5, total_cells: 0, cells: [] };
+    const telemetryLog = document.getElementById("telemetryLog");
+    if (telemetryLog) {
+      telemetryLog.textContent = "[SYSTEM] Awaiting [ BRIDGE ] or [ PLAY ] to start live telemetry.\n";
+    }
   }
   levelData = await fetchJson(resolveDashboardUrl("evidence/level_data.json"));
   window.heatmapData = heatmapData;
