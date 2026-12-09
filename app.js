@@ -154,8 +154,11 @@ function drawLivePlayerOverlay(canvas, transform) {
     ctx.lineJoin = "round";
     ctx.lineWidth = 2 * dpr;
     for (let i = 1; i < liveTrail.length; i++) {
-      const p0 = transform.toScreen(liveTrail[i - 1].x, liveTrail[i - 1].y);
-      const p1 = transform.toScreen(liveTrail[i].x, liveTrail[i].y);
+      const prevPt = liveTrail[i - 1];
+      const currPt = liveTrail[i];
+      if (Math.hypot(currPt.x - prevPt.x, currPt.y - prevPt.y) > 2.5) continue;
+      const p0 = transform.toScreen(prevPt.x, prevPt.y);
+      const p1 = transform.toScreen(currPt.x, currPt.y);
       const alpha = 0.15 + 0.70 * (i / (liveTrail.length - 1));
       ctx.strokeStyle = `rgba(0, 255, 65, ${alpha.toFixed(3)})`;
       ctx.beginPath();
@@ -1261,31 +1264,49 @@ function updateOracleListIncremental() {
   }
 }
 
-function updateLiveTelemetryFromLog(logText) {
+const MAX_LIVE_TRAIL_POINTS = 600;
+let liveTrailSource = null;
+
+function pushLiveTrailPoint(numX, numY) {
+  if (!Number.isFinite(numX) || !Number.isFinite(numY)) return false;
+  if (livePlayerPos && livePlayerPos.x === numX && livePlayerPos.y === numY) return false;
+  livePlayerPos = { x: numX, y: numY };
+  liveTrail.push({ x: numX, y: numY });
+  if (liveTrail.length > MAX_LIVE_TRAIL_POINTS) {
+    liveTrail.splice(0, liveTrail.length - MAX_LIVE_TRAIL_POINTS);
+  }
+  return true;
+}
+
+function updateLiveTelemetryFromLog(logText, prevLineCount = 0) {
   const telemetryLog = document.getElementById("telemetryLog");
   if (!telemetryLog) return;
 
   const rawLines = logText.trim().split("\n").filter(Boolean);
   if (rawLines.length === 0) return;
 
-  const recentLines = rawLines.slice(-120);
+  const recentStart = Math.max(0, rawLines.length - 120);
+  const recentLines = rawLines.slice(recentStart);
   const formattedLines = [];
   let latestCmd = null;
   let hasNewCoords = false;
+  const canUpdateTrail = liveTrailSource !== "telemetry";
+  if (canUpdateTrail) {
+    liveTrailSource = "statelog";
+  }
   const latestFaultId = currentActiveAnomaly ? (currentActiveAnomaly.data?.ruleId || currentActiveAnomaly.data?.anomalyId) : null;
 
   for (let i = 0; i < recentLines.length; i++) {
     try {
       const snap = JSON.parse(recentLines[i]);
-      const seq = snap.seq !== undefined ? snap.seq : (rawLines.length - recentLines.length + i + 1);
+      const globalIdx = recentStart + i;
+      const seq = snap.seq !== undefined ? snap.seq : (globalIdx + 1);
       const numX = snap.playerX !== undefined ? Number(snap.playerX) : (snap.x !== undefined ? Number(snap.x) : NaN);
       const numY = snap.playerY !== undefined ? Number(snap.playerY) : (snap.y !== undefined ? Number(snap.y) : NaN);
       const px = Number.isFinite(numX) ? numX.toFixed(1) : "0.0";
       const py = Number.isFinite(numY) ? numY.toFixed(1) : "0.0";
-      if (Number.isFinite(numX) && Number.isFinite(numY)) {
-        if (!livePlayerPos || livePlayerPos.x !== numX || livePlayerPos.y !== numY) {
-          livePlayerPos = { x: numX, y: numY };
-          liveTrail.push({ x: numX, y: numY });
+      if (canUpdateTrail && globalIdx >= prevLineCount) {
+        if (pushLiveTrailPoint(numX, numY)) {
           hasNewCoords = true;
         }
       }
@@ -1357,17 +1378,24 @@ async function pollLiveUpdates() {
           if (!stateLogText || stateLogText.trim().length === 0) {
             if (lastStateLogContent !== "") {
               lastStateLogContent = "";
-              liveTrail = [];
-              livePlayerPos = null;
-              drawGameMap();
+              if (liveTrailSource === "statelog") {
+                liveTrailSource = null;
+                liveTrail = [];
+                livePlayerPos = null;
+                drawGameMap();
+              }
             }
           } else if (stateLogText !== lastStateLogContent) {
-            if (lastStateLogContent && stateLogText.length < lastStateLogContent.length) {
+            const oldLines = lastStateLogContent ? lastStateLogContent.trim().split("\n").filter(Boolean) : [];
+            const newLines = stateLogText.trim().split("\n").filter(Boolean);
+            const isTruncated = newLines.length < oldLines.length || stateLogText.length < lastStateLogContent.length;
+            if (isTruncated && liveTrailSource === "statelog") {
               liveTrail = [];
               livePlayerPos = null;
             }
+            const prevLineCount = isTruncated ? 0 : oldLines.length;
             lastStateLogContent = stateLogText;
-            updateLiveTelemetryFromLog(stateLogText);
+            updateLiveTelemetryFromLog(stateLogText, prevLineCount);
           }
         }
       } catch (err) {
@@ -1461,19 +1489,24 @@ async function pollLiveTelemetry() {
         if (!telText || telText.trim().length === 0) {
           if (lastLiveTelemetryText !== "") {
             lastLiveTelemetryText = "";
-            liveTrail = [];
-            livePlayerPos = null;
-            drawGameMap();
+            if (liveTrailSource === "telemetry") {
+              liveTrailSource = null;
+              liveTrail = [];
+              livePlayerPos = null;
+              drawGameMap();
+            }
           }
         } else if (telText !== lastLiveTelemetryText) {
           const oldLines = lastLiveTelemetryText ? lastLiveTelemetryText.trim().split("\n").filter(Boolean) : [];
           const allLines = telText.trim().split("\n").filter(Boolean);
           const truncated = allLines.length < oldLines.length || telText.length < lastLiveTelemetryText.length;
-          if (truncated) {
+          const switchingFromStatelog = liveTrailSource === "statelog";
+          if (truncated || switchingFromStatelog) {
             liveTrail = [];
             livePlayerPos = null;
           }
-          const newLines = truncated ? allLines : allLines.slice(oldLines.length);
+          liveTrailSource = "telemetry";
+          const newLines = (truncated || switchingFromStatelog) ? allLines : allLines.slice(oldLines.length);
           lastLiveTelemetryText = telText;
 
           if (newLines.length > 0) {
@@ -1490,12 +1523,8 @@ async function pollLiveTelemetry() {
                   const numY = snap.playerY !== undefined ? Number(snap.playerY) : (snap.y !== undefined ? Number(snap.y) : NaN);
                   const px = Number.isFinite(numX) ? numX.toFixed(1) : "0.0";
                   const py = Number.isFinite(numY) ? numY.toFixed(1) : "0.0";
-                  if (Number.isFinite(numX) && Number.isFinite(numY)) {
-                    if (!livePlayerPos || livePlayerPos.x !== numX || livePlayerPos.y !== numY) {
-                      livePlayerPos = { x: numX, y: numY };
-                      liveTrail.push({ x: numX, y: numY });
-                      hasNewCoords = true;
-                    }
+                  if (pushLiveTrailPoint(numX, numY)) {
+                    hasNewCoords = true;
                   }
                   const cmd = snap.command || snap.cmd || "MOVE_UP";
                   const time = snap.gameTime !== undefined ? Number(snap.gameTime).toFixed(1) : "0.0";
