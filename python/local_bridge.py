@@ -6,7 +6,8 @@ Endpoints:
   GET  /anomalies - Lists valid anomaly JSON files in evidence/ (newest-first)
   GET  /heatmap   - Returns current evidence/heatmap_latest.json
   GET  /telemetry - Returns current evidence/live_telemetry.json (JSONL text)
-  GET  /evidence/<file> - Returns a JSON file from evidence/
+  GET  /evidence/<file> - Returns a JSON or PNG file from evidence/
+  GET  /reports/<file>  - Returns a Markdown report from reports/
   GET  /bridge/<file>   - Returns a JSONL file from bridge/
   POST /run       - Launches agent scripts asynchronously via subprocess.Popen
   POST /wasd      - Writes manual WASD navigation commands to Unity's ai_command.txt
@@ -264,7 +265,7 @@ class BridgeRequestHandler(BaseHTTPRequestHandler):
             self._send_text(200, text)
         elif path.startswith("/evidence/"):
             filename = os.path.basename(path[len("/evidence/"):])
-            if not filename.endswith(".json"):
+            if not (filename.endswith(".json") or filename.endswith(".png")):
                 self._send_json(400, {"status": "error", "message": "Invalid evidence file"})
                 return
             target = os.path.join(paths.evidence_dir(), filename)
@@ -272,9 +273,29 @@ class BridgeRequestHandler(BaseHTTPRequestHandler):
                 self._send_json(404, {"status": "error", "message": "Not Found"})
                 return
             try:
+                if filename.endswith(".png"):
+                    with open(target, "rb") as f:
+                        raw = f.read()
+                    self._send_bytes(200, raw, content_type="image/png")
+                else:
+                    with open(target, "r", encoding="utf-8") as f:
+                        data = json.load(f)
+                    self._send_json(200, data)
+            except Exception as ex:
+                self._send_json(500, {"status": "error", "message": str(ex)})
+        elif path.startswith("/reports/"):
+            filename = os.path.basename(path[len("/reports/"):])
+            if not filename.endswith(".md"):
+                self._send_json(400, {"status": "error", "message": "Invalid report file"})
+                return
+            target = os.path.join(paths.reports_dir(), filename)
+            if not os.path.isfile(target):
+                self._send_json(404, {"status": "error", "message": "Report file not found", "file": filename})
+                return
+            try:
                 with open(target, "r", encoding="utf-8") as f:
-                    data = json.load(f)
-                self._send_json(200, data)
+                    text = f.read()
+                self._send_text(200, text, content_type="text/markdown; charset=utf-8")
             except Exception as ex:
                 self._send_json(500, {"status": "error", "message": str(ex)})
         elif path.startswith("/bridge/"):
@@ -480,7 +501,9 @@ class BridgeRequestHandler(BaseHTTPRequestHandler):
         self.wfile.write(response_bytes)
 
     def _send_text(self, code: int, text: str, content_type: str = "text/plain; charset=utf-8"):
-        response_bytes = text.encode("utf-8")
+        self._send_bytes(code, text.encode("utf-8"), content_type=content_type)
+
+    def _send_bytes(self, code: int, response_bytes: bytes, content_type: str = "application/octet-stream"):
         self.send_response(code)
         self._send_cors_headers()
         self.send_header("Content-Type", content_type)

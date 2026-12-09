@@ -329,7 +329,7 @@ async function fetchJson(path) {
 
 async function fetchMarkdownReport(anomalyId) {
   try {
-    const res = await fetch(`reports/BUG_${encodeURIComponent(anomalyId)}.md?t=${Date.now()}`);
+    const res = await fetch(resolveDashboardUrl(`reports/BUG_${encodeURIComponent(anomalyId)}.md`), { cache: "no-store" });
     if (!res.ok) return null;
     const text = await res.text();
     if (!text || text.trim().startsWith("{")) return null;
@@ -343,28 +343,33 @@ function useBridgeLiveEndpoints() {
   return !IS_LOCAL_HOST && isBridgeConnected;
 }
 
+function resolveDashboardUrl(relPath) {
+  const cleanPath = String(relPath || "").replace(/^\/+/, "");
+  const sep = cleanPath.includes("?") ? "&" : "?";
+  if (useBridgeLiveEndpoints()) {
+    return `http://localhost:5050/${cleanPath}${sep}t=${Date.now()}`;
+  }
+  return `${cleanPath}${sep}t=${Date.now()}`;
+}
+
 function getHeatmapUrl() {
   return useBridgeLiveEndpoints()
     ? `http://localhost:5050/heatmap?t=${Date.now()}`
-    : `evidence/heatmap_latest.json?t=${Date.now()}`;
+    : resolveDashboardUrl("evidence/heatmap_latest.json");
 }
 
 function getTelemetryUrl() {
   return useBridgeLiveEndpoints()
     ? `http://localhost:5050/telemetry?t=${Date.now()}`
-    : `evidence/live_telemetry.json?t=${Date.now()}`;
+    : resolveDashboardUrl("evidence/live_telemetry.json");
 }
 
 function getEvidenceFileUrl(file) {
-  return useBridgeLiveEndpoints()
-    ? `http://localhost:5050/evidence/${encodeURIComponent(file)}?t=${Date.now()}`
-    : `evidence/${file}?t=${Date.now()}`;
+  return resolveDashboardUrl(`evidence/${encodeURIComponent(file)}`);
 }
 
 function getBridgeFileUrl(file) {
-  return useBridgeLiveEndpoints()
-    ? `http://localhost:5050/bridge/${encodeURIComponent(file)}?t=${Date.now()}`
-    : `bridge/${file}?t=${Date.now()}`;
+  return resolveDashboardUrl(`bridge/${encodeURIComponent(file)}`);
 }
 
 let lastBridgeOnlineState = null;
@@ -646,7 +651,7 @@ function initExplorationController() {
         if (samplingLabel) {
           samplingLabel.textContent = "SAMPLING: NON-DETERMINISTIC (SCATTERED)";
         }
-        let data = await fetchJson("evidence/heatmap_random.json");
+        let data = await fetchJson(resolveDashboardUrl("evidence/heatmap_random.json"));
         if (!data || !data.cells || data.cells.length === 0) {
           data = generateRandomHeatmap();
         }
@@ -976,7 +981,7 @@ function initTopbarActions() {
         updateBridgeStatusPill(true);
         btnBridge.classList.add("active");
         btnBridge.title = "Bridge online (localhost:5050)";
-        await syncAnomaliesFromBridge();
+        await init();
         await pollLiveUpdates();
         await pollLiveTelemetry();
         updateBridgeStatusPill(isBridgeConnected);
@@ -1349,7 +1354,18 @@ async function pollLiveUpdates() {
         if (stateLogRes.ok) {
           const stateLogText = await stateLogRes.text();
           if (isTelemetryPaused) return;
-          if (stateLogText && stateLogText.trim().length > 0 && stateLogText !== lastStateLogContent) {
+          if (!stateLogText || stateLogText.trim().length === 0) {
+            if (lastStateLogContent !== "") {
+              lastStateLogContent = "";
+              liveTrail = [];
+              livePlayerPos = null;
+              drawGameMap();
+            }
+          } else if (stateLogText !== lastStateLogContent) {
+            if (lastStateLogContent && stateLogText.length < lastStateLogContent.length) {
+              liveTrail = [];
+              livePlayerPos = null;
+            }
             lastStateLogContent = stateLogText;
             updateLiveTelemetryFromLog(stateLogText);
           }
@@ -1442,10 +1458,22 @@ async function pollLiveTelemetry() {
       if (telRes.ok) {
         const telText = await telRes.text();
         if (isTelemetryPaused) return;
-        if (telText && telText !== lastLiveTelemetryText) {
+        if (!telText || telText.trim().length === 0) {
+          if (lastLiveTelemetryText !== "") {
+            lastLiveTelemetryText = "";
+            liveTrail = [];
+            livePlayerPos = null;
+            drawGameMap();
+          }
+        } else if (telText !== lastLiveTelemetryText) {
           const oldLines = lastLiveTelemetryText ? lastLiveTelemetryText.trim().split("\n").filter(Boolean) : [];
           const allLines = telText.trim().split("\n").filter(Boolean);
-          const newLines = allLines.slice(oldLines.length);
+          const truncated = allLines.length < oldLines.length || telText.length < lastLiveTelemetryText.length;
+          if (truncated) {
+            liveTrail = [];
+            livePlayerPos = null;
+          }
+          const newLines = truncated ? allLines : allLines.slice(oldLines.length);
           lastLiveTelemetryText = telText;
 
           if (newLines.length > 0) {
@@ -1514,14 +1542,15 @@ async function pollLiveTelemetry() {
 // =============================================================================
 // Initialization Pipeline
 // =============================================================================
+let listenersInitialized = false;
 async function init() {
-  const bounds = await fetchJson("evidence/map_bounds.json");
+  const bounds = await fetchJson(resolveDashboardUrl("evidence/map_bounds.json"));
   if (bounds && bounds.minX !== undefined && bounds.maxX !== undefined) {
     mapBounds = bounds;
   }
 
   const tempImage = new Image();
-  tempImage.src = `evidence/level_map_render.png?t=${Date.now()}`;
+  tempImage.src = resolveDashboardUrl("evidence/level_map_render.png");
   tempImage.onload = () => {
     // ONLY swap the image and trigger a redraw AFTER the download is fully complete
     mapImage = tempImage;
@@ -1530,11 +1559,11 @@ async function init() {
     drawHeatmap();
   };
 
-  heatmapData = await fetchJson("evidence/heatmap_latest.json");
+  heatmapData = await fetchJson(getHeatmapUrl());
   if (heatmapData) {
     lastHeatmapJson = JSON.stringify(heatmapData);
   }
-  levelData = await fetchJson("evidence/level_data.json");
+  levelData = await fetchJson(resolveDashboardUrl("evidence/level_data.json"));
   window.heatmapData = heatmapData;
   window.levelData = levelData;
 
@@ -1546,7 +1575,7 @@ async function init() {
     for (let i = ANOMALY_MANIFEST.length - 1; i >= 0; i--) {
       const entry = ANOMALY_MANIFEST[i];
       if (!entry.data) {
-        const data = await fetchJson(`evidence/${entry.file}`);
+        const data = await fetchJson(getEvidenceFileUrl(entry.file));
         if (data) {
           entry.data = data;
         } else {
@@ -1564,24 +1593,27 @@ async function init() {
     }
   }
 
-  const livePill = document.querySelector(".live-pill");
-  if (livePill) {
-    livePill.style.cursor = "pointer";
-    livePill.title = "Click to toggle LIVE SYSTEM monitoring";
-    livePill.addEventListener("click", () => {
-      selectedDetectionId = null;
-      currentActiveAnomaly = null;
-      document.querySelectorAll(".oracle-card").forEach(c => c.classList.remove("active"));
-      const telemetryLog = document.getElementById("telemetryLog");
-      if (telemetryLog) {
-        telemetryLog.textContent = "[SYSTEM] LIVE SYSTEM monitoring active.\n";
-      }
-      drawGameMap();
-    });
-  }
+  if (!listenersInitialized) {
+    listenersInitialized = true;
+    const livePill = document.querySelector(".live-pill");
+    if (livePill) {
+      livePill.style.cursor = "pointer";
+      livePill.title = "Click to toggle LIVE SYSTEM monitoring";
+      livePill.addEventListener("click", () => {
+        selectedDetectionId = null;
+        currentActiveAnomaly = null;
+        document.querySelectorAll(".oracle-card").forEach(c => c.classList.remove("active"));
+        const telemetryLog = document.getElementById("telemetryLog");
+        if (telemetryLog) {
+          telemetryLog.textContent = "[SYSTEM] LIVE SYSTEM monitoring active.\n";
+        }
+        drawGameMap();
+      });
+    }
 
-  initExplorationController();
-  initTopbarActions();
+    initExplorationController();
+    initTopbarActions();
+  }
 
   // Start incremental live polling
   if (!pollingInterval) {
