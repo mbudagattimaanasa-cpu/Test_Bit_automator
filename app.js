@@ -1266,14 +1266,24 @@ function updateLiveTelemetryFromLog(logText) {
   const recentLines = rawLines.slice(-120);
   const formattedLines = [];
   let latestCmd = null;
+  let hasNewCoords = false;
   const latestFaultId = currentActiveAnomaly ? (currentActiveAnomaly.data?.ruleId || currentActiveAnomaly.data?.anomalyId) : null;
 
   for (let i = 0; i < recentLines.length; i++) {
     try {
       const snap = JSON.parse(recentLines[i]);
       const seq = snap.seq !== undefined ? snap.seq : (rawLines.length - recentLines.length + i + 1);
-      const px = snap.playerX !== undefined ? Number(snap.playerX).toFixed(1) : (snap.x !== undefined ? Number(snap.x).toFixed(1) : "0.0");
-      const py = snap.playerY !== undefined ? Number(snap.playerY).toFixed(1) : (snap.y !== undefined ? Number(snap.y).toFixed(1) : "0.0");
+      const numX = snap.playerX !== undefined ? Number(snap.playerX) : (snap.x !== undefined ? Number(snap.x) : NaN);
+      const numY = snap.playerY !== undefined ? Number(snap.playerY) : (snap.y !== undefined ? Number(snap.y) : NaN);
+      const px = Number.isFinite(numX) ? numX.toFixed(1) : "0.0";
+      const py = Number.isFinite(numY) ? numY.toFixed(1) : "0.0";
+      if (Number.isFinite(numX) && Number.isFinite(numY)) {
+        if (!livePlayerPos || livePlayerPos.x !== numX || livePlayerPos.y !== numY) {
+          livePlayerPos = { x: numX, y: numY };
+          liveTrail.push({ x: numX, y: numY });
+          hasNewCoords = true;
+        }
+      }
       const cmd = snap.command || snap.cmd || "MOVE_UP";
       const time = snap.gameTime !== undefined ? snap.gameTime : (snap.timestamp !== undefined ? snap.timestamp : 0.0);
 
@@ -1294,6 +1304,10 @@ function updateLiveTelemetryFromLog(logText) {
     }
   }
 
+  if (hasNewCoords) {
+    drawGameMap();
+  }
+
   if (latestCmd) {
     updateBehaviorTree(latestCmd, latestFaultId);
   }
@@ -1306,30 +1320,25 @@ async function pollLiveUpdates() {
 
   try {
     // 1. Poll Heatmap (evidence/heatmap_latest.json)
-    const activeToggle = document.querySelector(".agent-toggle.active");
-    const agentType = activeToggle ? activeToggle.getAttribute("data-agent") : "utility";
-
-    if (agentType === "utility") {
-      try {
-        const heatmapRes = await fetch(getHeatmapUrl(), { cache: "no-store" });
+    try {
+      const heatmapRes = await fetch(getHeatmapUrl(), { cache: "no-store" });
+      if (isTelemetryPaused) return;
+      if (heatmapRes.ok) {
+        const heatmapText = await heatmapRes.text();
         if (isTelemetryPaused) return;
-        if (heatmapRes.ok) {
-          const heatmapText = await heatmapRes.text();
-          if (isTelemetryPaused) return;
-          if (heatmapText && heatmapText !== lastHeatmapJson) {
-            const parsed = JSON.parse(heatmapText);
-            if (parsed && Array.isArray(parsed.cells)) {
-              lastHeatmapJson = heatmapText;
-              lastLiveHeatmapText = heatmapText;
-              heatmapData = parsed;
-              window.heatmapData = heatmapData;
-              drawHeatmap();
-            }
+        if (heatmapText && heatmapText !== lastHeatmapJson) {
+          const parsed = JSON.parse(heatmapText);
+          if (parsed && Array.isArray(parsed.cells)) {
+            lastHeatmapJson = heatmapText;
+            lastLiveHeatmapText = heatmapText;
+            heatmapData = parsed;
+            window.heatmapData = heatmapData;
+            drawHeatmap();
           }
         }
-      } catch (err) {
-        // silent fetch error during write
       }
+    } catch (err) {
+      // silent fetch error during write
     }
 
     // 2. Poll Live Telemetry (bridge/game_state_log.jsonl)
@@ -1399,7 +1408,7 @@ let isPollingLiveTelemetry = false;
 let liveTelemetryInterval = null;
 
 async function pollLiveTelemetry() {
-  if (isTelemetryPaused || selectedDetectionId !== null) return;
+  if (isTelemetryPaused) return;
   if (isPollingLiveTelemetry) return;
   isPollingLiveTelemetry = true;
 

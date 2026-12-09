@@ -26,6 +26,7 @@ import threading
 import time
 from http.server import HTTPServer, BaseHTTPRequestHandler
 from typing import Optional
+from urllib.parse import urlparse
 
 import paths
 import anomaly_processor
@@ -234,7 +235,7 @@ class BridgeRequestHandler(BaseHTTPRequestHandler):
         self.end_headers()
 
     def do_GET(self):
-        path = self.path.split("?", 1)[0]
+        path = urlparse(self.path).path
         if path == "/anomalies":
             _sync_live_bug_reports(force=False)
             anomalies = list_anomaly_files()
@@ -283,7 +284,7 @@ class BridgeRequestHandler(BaseHTTPRequestHandler):
                 return
             target = os.path.join(paths.bridge_dir(), filename)
             if not os.path.isfile(target):
-                self._send_json(404, {"status": "error", "message": "Not Found"})
+                self._send_json(404, {"status": "error", "message": "Bridge file not found", "file": filename})
                 return
             try:
                 with open(target, "r", encoding="utf-8") as f:
