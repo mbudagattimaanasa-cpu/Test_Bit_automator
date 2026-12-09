@@ -28,6 +28,7 @@ const IS_LOCAL_HOST =
   window.location.hostname === "localhost" ||
   window.location.hostname === "127.0.0.1" ||
   window.location.protocol === "file:";
+let isBridgeConnected = false;
 
 const ANOMALY_MANIFEST = [
   { file: "ANOM-live-1-INVALID_EXIT_UNLOCK.json", id: "ANOM-live-1-INVALID_EXIT_UNLOCK" },
@@ -339,28 +340,51 @@ async function fetchMarkdownReport(anomalyId) {
 }
 
 let lastBridgeOnlineState = null;
+let consecutiveBridgeFailures = 0;
 function updateBridgeStatusPill(isOnline) {
-  if (lastBridgeOnlineState === isOnline) return;
-  lastBridgeOnlineState = isOnline;
   const livePill = document.querySelector(".live-pill");
   if (!livePill) return;
+  const targetLabel = isOnline ? "LIVE SYSTEM // ONLINE" : "LIVE SYSTEM // OFFLINE";
+  const hasExpectedClass = isOnline ? livePill.classList.contains("online") : livePill.classList.contains("offline");
+  if (lastBridgeOnlineState === isOnline && hasExpectedClass && livePill.textContent.trim() === targetLabel) return;
+  lastBridgeOnlineState = isOnline;
+  livePill.classList.toggle("online", Boolean(isOnline));
+  livePill.classList.toggle("offline", !isOnline);
   livePill.innerHTML = isOnline
     ? '<span class="blink-dot"></span> LIVE SYSTEM // ONLINE'
     : '<span class="blink-dot" style="background:#ff2a2a;animation:none;"></span> LIVE SYSTEM // OFFLINE';
 }
 
+function handleBridgeFetchFailure() {
+  consecutiveBridgeFailures += 1;
+  if (!IS_LOCAL_HOST && isBridgeConnected && consecutiveBridgeFailures < 3) {
+    return;
+  }
+  isBridgeConnected = false;
+  updateBridgeStatusPill(false);
+}
+
 async function syncAnomaliesFromBridge() {
-  if (!IS_LOCAL_HOST) {
+  if (!IS_LOCAL_HOST && !isBridgeConnected) {
     updateBridgeStatusPill(false);
     return false;
   }
+  let res;
   try {
-    const res = await fetch(`http://localhost:5050/anomalies?t=${Date.now()}`);
-    if (!res.ok) {
-      updateBridgeStatusPill(false);
-      return false;
-    }
-    updateBridgeStatusPill(true);
+    res = await fetch(`http://localhost:5050/anomalies?t=${Date.now()}`, { cache: "no-store" });
+  } catch (err) {
+    handleBridgeFetchFailure();
+    return false;
+  }
+  if (!res || !res.ok) {
+    handleBridgeFetchFailure();
+    return false;
+  }
+  consecutiveBridgeFailures = 0;
+  isBridgeConnected = true;
+  updateBridgeStatusPill(true);
+
+  try {
     const payload = await res.json();
     const list = Array.isArray(payload)
       ? payload
@@ -418,7 +442,7 @@ async function syncAnomaliesFromBridge() {
     }
     return true;
   } catch (err) {
-    updateBridgeStatusPill(false);
+    console.warn("syncAnomaliesFromBridge processing error:", err);
     return false;
   }
 }
@@ -909,7 +933,7 @@ function initTopbarActions() {
       try {
         const res = await fetch(
           `http://localhost:5050/anomalies?t=${Date.now()}`,
-          controller ? { signal: controller.signal } : undefined
+          controller ? { signal: controller.signal, cache: "no-store" } : { cache: "no-store" }
         );
         online = res.ok;
       } catch (err) {
@@ -919,14 +943,19 @@ function initTopbarActions() {
       }
 
       if (online) {
+        consecutiveBridgeFailures = 0;
+        isBridgeConnected = true;
         updateBridgeStatusPill(true);
         btnBridge.classList.add("active");
         btnBridge.title = "Bridge online (localhost:5050)";
         await syncAnomaliesFromBridge();
         await pollLiveUpdates();
         await pollLiveTelemetry();
+        updateBridgeStatusPill(isBridgeConnected);
         appendTelemetry("[BRIDGE] Online (localhost:5050) — anomalies & telemetry synced.");
       } else {
+        consecutiveBridgeFailures = 0;
+        isBridgeConnected = false;
         updateBridgeStatusPill(false);
         btnBridge.classList.remove("active");
         const cmd = "python python/local_bridge.py";
