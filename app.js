@@ -407,6 +407,12 @@ function resetUnconnectedSessionState() {
   ANOMALY_MANIFEST.length = 0;
   selectedDetectionId = null;
   currentActiveAnomaly = null;
+  currentLoadedJson = null;
+  currentLoadedMd = null;
+  lastActiveAnomalyJson = "";
+  if (evidenceViewer) {
+    evidenceViewer.textContent = "Awaiting selection...";
+  }
   updateBridgeStatusPill(false);
   updateOracleListIncremental();
   drawGameMap();
