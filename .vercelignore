@@ -1,0 +1,12 @@
+python/
+unity/
+backups/
+clips/
+verification/
+bridge/
+evidence/frames_*/
+evidence/*.mp4
+*.py
+requirements.txt
+*.log
+*.bat

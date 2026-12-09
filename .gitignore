@@ -46,3 +46,6 @@ verification/
 *.log
 python/trajectory_*.jsonl
 reports/.processed_ids.json
+.vercel
+
+.vercel/
