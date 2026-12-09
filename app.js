@@ -287,7 +287,7 @@ function parsePayload(data) {
     "BUTTON_STATE_FAILURE": { x: 16.0, y: 11.0 },   // Plotted near B1 in Top Room
     "INVALID_EXIT_UNLOCK": { x: 25.0, y: 0.0 },     // Plotted near EXIT_DOOR in East Room
     "HUD_STATE_MISMATCH": { x: 13.0, y: 11.0 },      // Plotted near KEY_01 in Top Room
-    "BOUNDARY_VIOLATION": { x: -4.0, y: 0.0 }       // Plotted at WALL_01 in Start Room
+    "BOUNDARY_VIOLATION": { x: 7.0, y: 2.0 }       // Plotted at FORBIDDEN_ZONE_A (upper wall of Corridor A)
   };
 
   if (FAULT_WORLD_ALIGNMENT[faultID]) {

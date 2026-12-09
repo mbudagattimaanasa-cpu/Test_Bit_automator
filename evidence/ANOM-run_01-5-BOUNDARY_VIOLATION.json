@@ -19,23 +19,23 @@
     {
       "seq": 75,
       "command": "MOVE_UP",
-      "playerX": -4.0,
-      "playerY": 0.0,
+      "playerX": 7.0,
+      "playerY": 1.5,
       "gameTime": 17.5
     },
     {
       "seq": 76,
       "command": "MOVE_UP",
-      "playerX": -4.0,
-      "playerY": 0.0,
+      "playerX": 7.0,
+      "playerY": 2.0,
       "gameTime": 18.0
     }
   ],
   "stateSnapshots": [
     {
       "seq": 77,
-      "playerX": -4.0,
-      "playerY": 0.0,
+      "playerX": 7.0,
+      "playerY": 2.0,
       "inForbiddenZone": true
     }
   ],
@@ -46,7 +46,5 @@
     "collisionBug": true,
     "hudStateBug": false
   },
-  "limitations": "Captured at detection time with rolling evidence buffer. Replay is best-effort.",
-  "playerX": -4.0,
-  "playerY": 0.0
+  "limitations": "Captured at detection time with rolling evidence buffer. Replay is best-effort."
 }

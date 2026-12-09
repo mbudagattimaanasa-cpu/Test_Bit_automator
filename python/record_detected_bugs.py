@@ -135,11 +135,11 @@ detected_bugs = [
         "expected": {"zoneAccessible": False},
         "observed": {"playerInForbiddenZone": True, "zone": "FORBIDDEN_ZONE_A"},
         "recentActions": [
-            {"seq": 75, "command": "MOVE_UP", "playerX": -2.0, "playerY": 5.0, "gameTime": 17.5},
-            {"seq": 76, "command": "MOVE_UP", "playerX": -2.0, "playerY": 6.5, "gameTime": 18.0}
+            {"seq": 75, "command": "MOVE_UP", "playerX": 7.0, "playerY": 1.5, "gameTime": 17.5},
+            {"seq": 76, "command": "MOVE_UP", "playerX": 7.0, "playerY": 2.0, "gameTime": 18.0}
         ],
         "stateSnapshots": [
-            {"seq": 77, "playerX": -2.0, "playerY": 6.5, "inForbiddenZone": True}
+            {"seq": 77, "playerX": 7.0, "playerY": 2.0, "inForbiddenZone": True}
         ],
         "seededBugs": {
             "keyPickupBug": False,

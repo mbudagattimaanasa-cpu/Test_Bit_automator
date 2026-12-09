@@ -18,23 +18,23 @@
     {
       "seq": 15,
       "command": "MOVE_RIGHT",
-      "playerX": 13.0,
-      "playerY": 11.0,
+      "playerX": 3.2,
+      "playerY": 0.0,
       "gameTime": 4.0
     },
     {
       "seq": 16,
       "command": "MOVE_RIGHT",
-      "playerX": 13.0,
-      "playerY": 11.0,
+      "playerX": 3.5,
+      "playerY": 0.0,
       "gameTime": 4.2
     }
   ],
   "stateSnapshots": [
     {
       "seq": 17,
-      "playerX": 13.0,
-      "playerY": 11.0,
+      "playerX": 3.5,
+      "playerY": 0.0,
       "hasKey": false,
       "keyPresent": false
     }
@@ -46,8 +46,5 @@
     "collisionBug": false,
     "hudStateBug": false
   },
-  "limitations": "Captured at detection time with rolling evidence buffer. Replay is best-effort.",
-  "clip": "clips/ANOM-run_01-1-KEY_STATE_FAILURE.mp4",
-  "playerX": 13.0,
-  "playerY": 11.0
+  "limitations": "Captured at detection time with rolling evidence buffer. Replay is best-effort."
 }
