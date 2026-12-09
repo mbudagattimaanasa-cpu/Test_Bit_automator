@@ -401,13 +401,28 @@ function updateBridgeStatusPill(isOnline) {
     : '<span class="blink-dot" style="background:#ff2a2a;animation:none;"></span> LIVE SYSTEM // OFFLINE';
 }
 
+function resetUnconnectedSessionState() {
+  isBridgeConnected = false;
+  hasLiveSessionStarted = false;
+  ANOMALY_MANIFEST.length = 0;
+  selectedDetectionId = null;
+  currentActiveAnomaly = null;
+  updateBridgeStatusPill(false);
+  updateOracleListIncremental();
+  drawGameMap();
+}
+
 function handleBridgeFetchFailure() {
   consecutiveBridgeFailures += 1;
   if (!IS_LOCAL_HOST && isBridgeConnected && consecutiveBridgeFailures < 3) {
     return;
   }
-  isBridgeConnected = false;
-  updateBridgeStatusPill(false);
+  if (!IS_LOCAL_HOST) {
+    resetUnconnectedSessionState();
+  } else {
+    isBridgeConnected = false;
+    updateBridgeStatusPill(false);
+  }
 }
 
 async function syncAnomaliesFromBridge() {
@@ -1002,8 +1017,12 @@ function initTopbarActions() {
         appendTelemetry("[BRIDGE] Online (localhost:5050) — anomalies & telemetry synced.");
       } else {
         consecutiveBridgeFailures = 0;
-        isBridgeConnected = false;
-        updateBridgeStatusPill(false);
+        if (!IS_LOCAL_HOST) {
+          resetUnconnectedSessionState();
+        } else {
+          isBridgeConnected = false;
+          updateBridgeStatusPill(false);
+        }
         btnBridge.classList.remove("active");
         const cmd = "python python/local_bridge.py";
         btnBridge.title = `Bridge offline — run: ${cmd}`;
