@@ -31,7 +31,7 @@ const IS_LOCAL_HOST =
 let isBridgeConnected = false;
 let hasLiveSessionStarted = false;
 
-const ANOMALY_MANIFEST = [
+const DEFAULT_ANOMALY_MANIFEST = [
   { file: "ANOM-live-1-INVALID_EXIT_UNLOCK.json", id: "ANOM-live-1-INVALID_EXIT_UNLOCK" },
   { file: "ANOM-live-2-HUD_STATE_MISMATCH.json", id: "ANOM-live-2-HUD_STATE_MISMATCH" },
   { file: "ANOM-live-3-BOUNDARY_VIOLATION.json", id: "ANOM-live-3-BOUNDARY_VIOLATION" },
@@ -48,6 +48,15 @@ const ANOMALY_MANIFEST = [
   { file: "ANOM-run_01-4-HUD_STATE_MISMATCH.json", id: "ANOM-run_01-4-HUD_STATE_MISMATCH" },
   { file: "ANOM-run_01-5-BOUNDARY_VIOLATION.json", id: "ANOM-run_01-5-BOUNDARY_VIOLATION" }
 ];
+const ANOMALY_MANIFEST = [];
+
+function restoreDefaultAnomalyManifest() {
+  for (const item of DEFAULT_ANOMALY_MANIFEST) {
+    if (!ANOMALY_MANIFEST.some(m => m.id === item.id || m.file === item.file)) {
+      ANOMALY_MANIFEST.push({ file: item.file, id: item.id });
+    }
+  }
+}
 
 let mapImage = new Image();
 let mapImageLoaded = false;
@@ -1037,6 +1046,8 @@ function initTopbarActions() {
       hasLiveSessionStarted = true;
       selectedDetectionId = null;
       currentActiveAnomaly = null;
+      restoreDefaultAnomalyManifest();
+      updateOracleListIncremental();
       liveTrail = [];
       livePlayerPos = null;
       lastLiveTelemetryText = "";
@@ -1199,6 +1210,23 @@ function updateOracleListIncremental() {
   if (oracleCount && oracleCount.textContent !== `${ANOMALY_MANIFEST.length} DETECTIONS`) {
     oracleCount.textContent = `${ANOMALY_MANIFEST.length} DETECTIONS`;
   }
+
+  if (ANOMALY_MANIFEST.length === 0) {
+    oracleList.querySelectorAll(".oracle-card").forEach(el => el.remove());
+    if (!oracleList.querySelector(".oracle-empty-placeholder")) {
+      const emptyEl = document.createElement("div");
+      emptyEl.className = "oracle-empty-placeholder";
+      emptyEl.style.padding = "10px";
+      emptyEl.style.color = "var(--fg-dim)";
+      emptyEl.style.fontSize = "11px";
+      emptyEl.textContent = "Awaiting [ BRIDGE ] or [ PLAY ] to load detections.";
+      oracleList.appendChild(emptyEl);
+    }
+    return;
+  }
+
+  const placeholder = oracleList.querySelector(".oracle-empty-placeholder");
+  if (placeholder) placeholder.remove();
 
   const activeIds = new Set(ANOMALY_MANIFEST.map(m => m.id));
   oracleList.querySelectorAll(".oracle-card").forEach(el => {
@@ -1440,8 +1468,10 @@ async function pollLiveUpdates() {
     }
 
     // 4. Discover new anomalies from bridge & update Oracle list incrementally
-    await syncAnomaliesFromBridge();
-    updateOracleListIncremental();
+    if (hasLiveSessionStarted || isBridgeConnected) {
+      await syncAnomaliesFromBridge();
+      updateOracleListIncremental();
+    }
 
   } catch (e) {
     console.warn("Polling error:", e);
@@ -1619,17 +1649,21 @@ async function init() {
   drawHeatmap();
 
   if (oracleList) {
-    await syncAnomaliesFromBridge();
-    for (let i = ANOMALY_MANIFEST.length - 1; i >= 0; i--) {
-      const entry = ANOMALY_MANIFEST[i];
-      if (!entry.data) {
-        const data = await fetchJson(getEvidenceFileUrl(entry.file));
-        if (data) {
-          entry.data = data;
-        } else {
-          ANOMALY_MANIFEST.splice(i, 1);
+    if (hasLiveSessionStarted || isBridgeConnected) {
+      restoreDefaultAnomalyManifest();
+      await syncAnomaliesFromBridge();
+      for (let i = ANOMALY_MANIFEST.length - 1; i >= 0; i--) {
+        const entry = ANOMALY_MANIFEST[i];
+        if (!entry.data) {
+          const data = await fetchJson(getEvidenceFileUrl(entry.file));
+          if (data) {
+            entry.data = data;
+          } else {
+            ANOMALY_MANIFEST.splice(i, 1);
+          }
         }
       }
+      drawGameMap();
     }
 
     updateOracleListIncremental();
