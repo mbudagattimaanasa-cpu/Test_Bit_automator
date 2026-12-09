@@ -1305,19 +1305,21 @@ async function pollLiveUpdates() {
     }
 
     // 2. Poll Live Telemetry (bridge/game_state_log.jsonl)
-    try {
-      const stateLogRes = await fetch(`bridge/game_state_log.jsonl?t=${Date.now()}`);
-      if (isTelemetryPaused) return;
-      if (stateLogRes.ok) {
-        const stateLogText = await stateLogRes.text();
+    if (IS_LOCAL_HOST) {
+      try {
+        const stateLogRes = await fetch(`bridge/game_state_log.jsonl?t=${Date.now()}`);
         if (isTelemetryPaused) return;
-        if (stateLogText && stateLogText.trim().length > 0 && stateLogText !== lastStateLogContent) {
-          lastStateLogContent = stateLogText;
-          updateLiveTelemetryFromLog(stateLogText);
+        if (stateLogRes.ok) {
+          const stateLogText = await stateLogRes.text();
+          if (isTelemetryPaused) return;
+          if (stateLogText && stateLogText.trim().length > 0 && stateLogText !== lastStateLogContent) {
+            lastStateLogContent = stateLogText;
+            updateLiveTelemetryFromLog(stateLogText);
+          }
         }
+      } catch (err) {
+        // silent
       }
-    } catch (err) {
-      // silent
     }
 
     // 3. Poll Active Anomaly Data if file changed
