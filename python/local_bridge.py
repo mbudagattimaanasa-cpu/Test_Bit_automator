@@ -4,6 +4,10 @@
 Runs an HTTP server on port 5050 with CORS enabled.
 Endpoints:
   GET  /anomalies - Lists valid anomaly JSON files in evidence/ (newest-first)
+  GET  /heatmap   - Returns current evidence/heatmap_latest.json
+  GET  /telemetry - Returns current evidence/live_telemetry.json (JSONL text)
+  GET  /evidence/<file> - Returns a JSON file from evidence/
+  GET  /bridge/<file>   - Returns a JSONL file from bridge/
   POST /run       - Launches agent scripts asynchronously via subprocess.Popen
   POST /wasd      - Writes manual WASD navigation commands to Unity's ai_command.txt
   POST /stop      - Stops active agents and writes STOP command
@@ -235,6 +239,58 @@ class BridgeRequestHandler(BaseHTTPRequestHandler):
             _sync_live_bug_reports(force=False)
             anomalies = list_anomaly_files()
             self._send_json(200, {"status": "ok", "anomalies": anomalies})
+        elif path == "/heatmap":
+            heatmap_path = paths.heatmap_file_path()
+            data = {"cell_size": 0.5, "total_cells": 0, "cells": []}
+            if os.path.isfile(heatmap_path):
+                try:
+                    with open(heatmap_path, "r", encoding="utf-8") as f:
+                        loaded = json.load(f)
+                    if isinstance(loaded, dict) and isinstance(loaded.get("cells"), list):
+                        data = loaded
+                except Exception:
+                    pass
+            self._send_json(200, data)
+        elif path == "/telemetry":
+            telemetry_path = paths.live_telemetry_file_path()
+            text = ""
+            if os.path.isfile(telemetry_path):
+                try:
+                    with open(telemetry_path, "r", encoding="utf-8") as f:
+                        text = f.read()
+                except Exception:
+                    text = ""
+            self._send_text(200, text)
+        elif path.startswith("/evidence/"):
+            filename = os.path.basename(path[len("/evidence/"):])
+            if not filename.endswith(".json"):
+                self._send_json(400, {"status": "error", "message": "Invalid evidence file"})
+                return
+            target = os.path.join(paths.evidence_dir(), filename)
+            if not os.path.isfile(target):
+                self._send_json(404, {"status": "error", "message": "Not Found"})
+                return
+            try:
+                with open(target, "r", encoding="utf-8") as f:
+                    data = json.load(f)
+                self._send_json(200, data)
+            except Exception as ex:
+                self._send_json(500, {"status": "error", "message": str(ex)})
+        elif path.startswith("/bridge/"):
+            filename = os.path.basename(path[len("/bridge/"):])
+            if not filename.endswith(".jsonl"):
+                self._send_json(400, {"status": "error", "message": "Invalid bridge file"})
+                return
+            target = os.path.join(paths.bridge_dir(), filename)
+            if not os.path.isfile(target):
+                self._send_json(404, {"status": "error", "message": "Not Found"})
+                return
+            try:
+                with open(target, "r", encoding="utf-8") as f:
+                    text = f.read()
+                self._send_text(200, text)
+            except Exception as ex:
+                self._send_json(500, {"status": "error", "message": str(ex)})
         else:
             self._send_json(404, {"status": "error", "message": "Not Found"})
 
@@ -418,6 +474,15 @@ class BridgeRequestHandler(BaseHTTPRequestHandler):
         self.send_response(code)
         self._send_cors_headers()
         self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(response_bytes)))
+        self.end_headers()
+        self.wfile.write(response_bytes)
+
+    def _send_text(self, code: int, text: str, content_type: str = "text/plain; charset=utf-8"):
+        response_bytes = text.encode("utf-8")
+        self.send_response(code)
+        self._send_cors_headers()
+        self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(response_bytes)))
         self.end_headers()
         self.wfile.write(response_bytes)

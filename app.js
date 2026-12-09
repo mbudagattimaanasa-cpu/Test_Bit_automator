@@ -339,6 +339,34 @@ async function fetchMarkdownReport(anomalyId) {
   }
 }
 
+function useBridgeLiveEndpoints() {
+  return !IS_LOCAL_HOST && isBridgeConnected;
+}
+
+function getHeatmapUrl() {
+  return useBridgeLiveEndpoints()
+    ? `http://localhost:5050/heatmap?t=${Date.now()}`
+    : `evidence/heatmap_latest.json?t=${Date.now()}`;
+}
+
+function getTelemetryUrl() {
+  return useBridgeLiveEndpoints()
+    ? `http://localhost:5050/telemetry?t=${Date.now()}`
+    : `evidence/live_telemetry.json?t=${Date.now()}`;
+}
+
+function getEvidenceFileUrl(file) {
+  return useBridgeLiveEndpoints()
+    ? `http://localhost:5050/evidence/${encodeURIComponent(file)}?t=${Date.now()}`
+    : `evidence/${file}?t=${Date.now()}`;
+}
+
+function getBridgeFileUrl(file) {
+  return useBridgeLiveEndpoints()
+    ? `http://localhost:5050/bridge/${encodeURIComponent(file)}?t=${Date.now()}`
+    : `bridge/${file}?t=${Date.now()}`;
+}
+
 let lastBridgeOnlineState = null;
 let consecutiveBridgeFailures = 0;
 function updateBridgeStatusPill(isOnline) {
@@ -401,7 +429,7 @@ async function syncAnomaliesFromBridge() {
         liveIdsInBridge.add(id);
       }
       const existing = ANOMALY_MANIFEST.find(m => m.file === file || m.id === id);
-      const data = await fetchJson(`evidence/${file}?t=${Date.now()}`);
+      const data = await fetchJson(getEvidenceFileUrl(file));
       if (!existing) {
         const entry = { file, id };
         if (data) entry.data = data;
@@ -455,7 +483,7 @@ async function loadAnomaly(entry, cardElement) {
     c.classList.toggle("active", c.getAttribute("data-anomaly-id") === entry.id || c === cardElement);
   });
 
-  const data = entry.data || await fetchJson(`evidence/${entry.file}?t=${Date.now()}`);
+  const data = entry.data || await fetchJson(getEvidenceFileUrl(entry.file));
   if (!data) {
     if (evidenceViewer) evidenceViewer.textContent = `[ERROR] Failed to fetch evidence/${entry.file}`;
     return;
@@ -630,7 +658,7 @@ function initExplorationController() {
         if (samplingLabel) {
           samplingLabel.textContent = "SAMPLING: UTILITY-WEIGHTED (LEVEL 01)";
         }
-        const data = await fetchJson("evidence/heatmap_latest.json");
+        const data = await fetchJson(getHeatmapUrl());
         if (data) {
           heatmapData = data;
           window.heatmapData = heatmapData;
@@ -1283,7 +1311,7 @@ async function pollLiveUpdates() {
 
     if (agentType === "utility") {
       try {
-        const heatmapRes = await fetch(`evidence/heatmap_latest.json?t=${Date.now()}`);
+        const heatmapRes = await fetch(getHeatmapUrl(), { cache: "no-store" });
         if (isTelemetryPaused) return;
         if (heatmapRes.ok) {
           const heatmapText = await heatmapRes.text();
@@ -1305,9 +1333,9 @@ async function pollLiveUpdates() {
     }
 
     // 2. Poll Live Telemetry (bridge/game_state_log.jsonl)
-    if (IS_LOCAL_HOST) {
+    if (IS_LOCAL_HOST || isBridgeConnected) {
       try {
-        const stateLogRes = await fetch(`bridge/game_state_log.jsonl?t=${Date.now()}`);
+        const stateLogRes = await fetch(getBridgeFileUrl("game_state_log.jsonl"), { cache: "no-store" });
         if (isTelemetryPaused) return;
         if (stateLogRes.ok) {
           const stateLogText = await stateLogRes.text();
@@ -1325,7 +1353,7 @@ async function pollLiveUpdates() {
     // 3. Poll Active Anomaly Data if file changed
     if (currentActiveAnomaly && currentActiveAnomaly.file) {
       try {
-        const anomRes = await fetch(`evidence/${currentActiveAnomaly.file}?t=${Date.now()}`);
+        const anomRes = await fetch(getEvidenceFileUrl(currentActiveAnomaly.file), { cache: "no-store" });
         if (anomRes.ok) {
           const anomText = await anomRes.text();
           if (anomText !== lastActiveAnomalyJson) {
@@ -1378,7 +1406,7 @@ async function pollLiveTelemetry() {
   try {
     // 1. Fetch evidence/heatmap_latest.json and update the green grid in real-time
     try {
-      const hmRes = await fetch(`evidence/heatmap_latest.json?t=${Date.now()}`);
+      const hmRes = await fetch(getHeatmapUrl(), { cache: "no-store" });
       if (isTelemetryPaused) return;
       if (hmRes.ok) {
         const hmText = await hmRes.text();
@@ -1400,7 +1428,7 @@ async function pollLiveTelemetry() {
 
     // 2. Fetch evidence/live_telemetry.json and append new lines to #telemetryLog
     try {
-      const telRes = await fetch(`evidence/live_telemetry.json?t=${Date.now()}`);
+      const telRes = await fetch(getTelemetryUrl(), { cache: "no-store" });
       if (isTelemetryPaused) return;
       if (telRes.ok) {
         const telText = await telRes.text();
