@@ -966,6 +966,7 @@ function initTopbarActions() {
 
   if (btnPlay) {
     btnPlay.addEventListener("click", async () => {
+      isTelemetryPaused = false;
       selectedDetectionId = null;
       currentActiveAnomaly = null;
       liveTrail = [];
@@ -1096,6 +1097,7 @@ function initTopbarActions() {
 
   if (btnPause) {
     btnPause.addEventListener("click", async () => {
+      isTelemetryPaused = true;
       detachHumanPlaytestListeners();
       appendTelemetry("[SYSTEM] Pause requested. Stopping agent via bridge...");
       try {
@@ -1242,7 +1244,7 @@ function updateLiveTelemetryFromLog(logText) {
 
 let isPolling = false;
 async function pollLiveUpdates() {
-  if (isPolling) return;
+  if (isTelemetryPaused || isPolling) return;
   isPolling = true;
 
   try {
@@ -1253,8 +1255,10 @@ async function pollLiveUpdates() {
     if (agentType === "utility") {
       try {
         const heatmapRes = await fetch(`evidence/heatmap_latest.json?t=${Date.now()}`);
+        if (isTelemetryPaused) return;
         if (heatmapRes.ok) {
           const heatmapText = await heatmapRes.text();
+          if (isTelemetryPaused) return;
           if (heatmapText && heatmapText !== lastHeatmapJson) {
             const parsed = JSON.parse(heatmapText);
             if (parsed && Array.isArray(parsed.cells)) {
@@ -1274,8 +1278,10 @@ async function pollLiveUpdates() {
     // 2. Poll Live Telemetry (bridge/game_state_log.jsonl)
     try {
       const stateLogRes = await fetch(`bridge/game_state_log.jsonl?t=${Date.now()}`);
+      if (isTelemetryPaused) return;
       if (stateLogRes.ok) {
         const stateLogText = await stateLogRes.text();
+        if (isTelemetryPaused) return;
         if (stateLogText && stateLogText.trim().length > 0 && stateLogText !== lastStateLogContent) {
           lastStateLogContent = stateLogText;
           updateLiveTelemetryFromLog(stateLogText);
@@ -1327,13 +1333,14 @@ async function pollLiveUpdates() {
   }
 }
 
+let isTelemetryPaused = false;
 let lastLiveTelemetryText = "";
 let lastLiveHeatmapText = "";
 let isPollingLiveTelemetry = false;
 let liveTelemetryInterval = null;
 
 async function pollLiveTelemetry() {
-  if (selectedDetectionId !== null) return;
+  if (isTelemetryPaused || selectedDetectionId !== null) return;
   if (isPollingLiveTelemetry) return;
   isPollingLiveTelemetry = true;
 
@@ -1341,8 +1348,10 @@ async function pollLiveTelemetry() {
     // 1. Fetch evidence/heatmap_latest.json and update the green grid in real-time
     try {
       const hmRes = await fetch(`evidence/heatmap_latest.json?t=${Date.now()}`);
+      if (isTelemetryPaused) return;
       if (hmRes.ok) {
         const hmText = await hmRes.text();
+        if (isTelemetryPaused) return;
         if (hmText && hmText !== lastLiveHeatmapText) {
           const parsed = JSON.parse(hmText);
           if (parsed && Array.isArray(parsed.cells)) {
@@ -1361,8 +1370,10 @@ async function pollLiveTelemetry() {
     // 2. Fetch evidence/live_telemetry.json and append new lines to #telemetryLog
     try {
       const telRes = await fetch(`evidence/live_telemetry.json?t=${Date.now()}`);
+      if (isTelemetryPaused) return;
       if (telRes.ok) {
         const telText = await telRes.text();
+        if (isTelemetryPaused) return;
         if (telText && telText !== lastLiveTelemetryText) {
           const oldLines = lastLiveTelemetryText ? lastLiveTelemetryText.trim().split("\n").filter(Boolean) : [];
           const allLines = telText.trim().split("\n").filter(Boolean);
